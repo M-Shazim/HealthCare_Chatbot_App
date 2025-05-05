@@ -37,6 +37,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'users',  # Custom user app
+    'rest_framework',  # Django REST framework
+    'rest_framework.authtoken',  # Token authentication
+    'rest_framework_simplejwt',  # JWT authentication
+    'django.contrib.sites',  # Django sites framework
 ]
 
 MIDDLEWARE = [
@@ -81,6 +86,8 @@ DATABASES = {
 }
 
 
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
@@ -98,6 +105,8 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+AUTH_USER_MODEL = 'users.CustomUser'
 
 
 # Internationalization
