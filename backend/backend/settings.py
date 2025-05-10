@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',  # Token authentication
     'rest_framework_simplejwt',  # JWT authentication
     'django.contrib.sites',  # Django sites framework
+    'interactions',  # Custom interactions app for AI chat storage and processing
 ]
 
 MIDDLEWARE = [
