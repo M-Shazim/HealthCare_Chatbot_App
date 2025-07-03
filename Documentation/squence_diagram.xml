@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Sequence Diagram">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <!-- Lifelines -->
+        <mxCell id="2" value="User" style="swimlane;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="80" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Chatbot" style="swimlane;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="180" y="40" width="80" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="Database" style="swimlane;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="40" width="80" height="400" as="geometry"/>
+        </mxCell>
+        <!-- Messages -->
+        <mxCell id="5" value="Enter Symptoms" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="2" target="3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Analyze Symptoms" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="Symptoms Data" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="4" target="3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Show Suggestions" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
