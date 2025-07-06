@@ -70,12 +70,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               leading: Icon(Icons.notifications),
               title: Text('Reminder'),
-              onTap: () => _onDrawerItemTap('Reminder'),
+              onTap: () => _onDrawerItemTap('/Reminder'),
             ),
             ListTile(
               leading: Icon(Icons.history_rounded),
               title: Text('Patient History'),
-              onTap: () => _onDrawerItemTap('Patient History'),
+              onTap: () => _onDrawerItemTap('/History'),
             ),
             ListTile(
               leading: Icon(Icons.insert_drive_file_rounded),
@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               leading: Icon(Icons.settings),
               title: Text('Settings'),
-              onTap: () => _onDrawerItemTap('Settings'),
+              onTap: () => _onDrawerItemTap('/Settings'),
             ),
             Divider(),
             ListTile(

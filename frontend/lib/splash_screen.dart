@@ -55,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
             // ✅ 🖼️ Add image from assets or network
             Center(
               child: Image.asset(
-                'assets/Splash Image.png', // 👈 Change this path as per your asset
+                'assets/spl img.png', // 👈 Change this path as per your asset
                 height: 160,  // 🔧 control image height
                 width: 300,   // 🔧 control image width
                 fit: BoxFit.contain,
