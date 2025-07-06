@@ -4,7 +4,8 @@ import 'login_page.dart';
 import 'splash_screen.dart';
 import 'welcome_screen.dart';
 import 'home_screen.dart';
-
+import 'profile_screen.dart';
+import 'chatbot_screen.dart';
 void main() {
   runApp(HealthcareChatbotApp());
 }
@@ -23,6 +24,9 @@ class HealthcareChatbotApp extends StatelessWidget {
         '/register': (context) => RegistrationPage(),
         '/login': (context) => LoginPage(),
         '/home': (context) => HomeScreen(),
+        '/Profile': (context) => ProfileScreen(),
+        '/Chatbot': (context) => ChatbotScreen(),
+
 
       },
     );

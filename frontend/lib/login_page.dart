@@ -29,7 +29,7 @@ class _LoginPageState extends State<LoginPage> {
     return InputDecoration(
       labelText: label,
       enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.lightBlue, width: 1.0),
+        borderSide: BorderSide(color: Colors.teal.shade300, width: 1.0),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(8),
           bottomRight: Radius.circular(8),
@@ -37,7 +37,7 @@ class _LoginPageState extends State<LoginPage> {
       ),
 
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.blueGrey, width: 2.0),
+        borderSide: BorderSide(color: Colors.teal.shade600, width: 2.0),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(8),
           topRight:Radius.circular(2),
@@ -62,7 +62,7 @@ class _LoginPageState extends State<LoginPage> {
     Navigator.pop(context); // Navigate back
     },
     ),
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.teal.shade100,
     elevation: 0,
     ),
 
@@ -80,7 +80,7 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.teal, width: 2),
                     borderRadius: BorderRadius.circular(10),
-                    color: Colors.teal.shade50,
+                    color: Colors.teal.shade300,
                   ),
                   child: Text(
                     'Patient Login',
@@ -134,9 +134,9 @@ class _LoginPageState extends State<LoginPage> {
                   MaterialStateProperty.resolveWith<Color>(
                         (Set<MaterialState> states) {
                       if (states.contains(MaterialState.pressed)) {
-                        return Colors.blue.shade600;
+                        return Colors.teal.shade500;
                       }
-                      return Colors.lightBlue;
+                      return Colors.teal.shade700;
                     },
                   ),
                   foregroundColor:

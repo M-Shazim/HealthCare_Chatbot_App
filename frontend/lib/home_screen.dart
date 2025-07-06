@@ -9,6 +9,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onDrawerItemTap(String routeName) {
     Navigator.pop(context); // Close the drawer
+    Navigator.pushNamed(context, routeName);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Navigated to $routeName')));
   }
 
@@ -54,12 +55,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               leading: Icon(Icons.person),
               title: Text('Profile'),
-              onTap: () => _onDrawerItemTap('Profile'),
+              onTap: () => _onDrawerItemTap('/Profile'),
             ),
             ListTile(
               leading: Icon(Icons.smart_toy_rounded),
               title: Text('Chatbot'),
-              onTap: () => _onDrawerItemTap('Chatbot'),
+              onTap: () => _onDrawerItemTap('/Chatbot'),
             ),
             ListTile(
               leading: Icon(Icons.medical_services),

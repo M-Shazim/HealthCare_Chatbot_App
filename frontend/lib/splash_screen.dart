@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
               'Your health assistant at your fingertips',
               style: TextStyle(
                 fontSize: 24,
-                color: Colors.teal.shade800,
+                color: Colors.teal.shade900,
               ),
               textAlign: TextAlign.center,
             ),
@@ -57,7 +57,7 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Image.asset(
                 'assets/Splash Image.png', // 👈 Change this path as per your asset
                 height: 160,  // 🔧 control image height
-                width: 200,   // 🔧 control image width
+                width: 300,   // 🔧 control image width
                 fit: BoxFit.contain,
               )
 
