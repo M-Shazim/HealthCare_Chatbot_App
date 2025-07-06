@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'theme_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
   @override
@@ -6,15 +8,20 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _isDarkMode = false;
   bool _notificationsEnabled = false;
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Settings"),
-        backgroundColor: Colors.teal.shade700,
+        title: Text("Settings",
+          style: TextStyle(
+            fontFamily: 'Glacial',
+            color: Colors.white,
+          ),),
+        backgroundColor: Theme.of(context).primaryColor,
         elevation: 4,
       ),
       body: ListView(
@@ -24,12 +31,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             elevation: 3,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: ListTile(
-              leading: Icon(Icons.person, color: Colors.teal),
+              leading: Icon(Icons.person, color: Theme.of(context).primaryColor),
               title: Text("Account Settings"),
               subtitle: Text("Manage your profile information"),
               trailing: Icon(Icons.arrow_forward_ios),
               onTap: () {
-                // Navigate to account settings screen
+                Navigator.pushNamed(context, '/Profile');
               },
             ),
           ),
@@ -38,7 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             elevation: 3,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: SwitchListTile(
-              secondary: Icon(Icons.notifications, color: Colors.teal),
+              secondary: Icon(Icons.notifications, color: Theme.of(context).primaryColor),
               title: Text("Enable Notifications"),
               value: _notificationsEnabled,
               onChanged: (value) {
@@ -52,28 +59,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             elevation: 3,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: ListTile(
-              leading: Icon(Icons.lock, color: Colors.teal),
-              title: Text("Privacy & Security"),
-              subtitle: Text("Manage data and permissions"),
-              trailing: Icon(Icons.arrow_forward_ios),
-              onTap: () {
-                // Navigate to privacy settings
-              },
-            ),
-          ),
-          SizedBox(height: 10),
-          Card(
-            elevation: 3,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: SwitchListTile(
-              secondary: Icon(Icons.dark_mode, color: Colors.teal),
+              secondary: Icon(Icons.dark_mode, color: Theme.of(context).primaryColor),
               title: Text("Dark Mode"),
-              value: _isDarkMode,
+              value: themeProvider.isDarkMode,
               onChanged: (value) {
-                setState(() {
-                  _isDarkMode = value;
-                });
+                themeProvider.toggleTheme(value);
               },
             ),
           ),
@@ -82,12 +73,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             elevation: 3,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: ListTile(
-              leading: Icon(Icons.info_outline, color: Colors.teal),
+              leading: Icon(Icons.info_outline, color: Theme.of(context).primaryColor),
               title: Text("About App"),
               subtitle: Text("Version 1.0.0"),
               trailing: Icon(Icons.arrow_forward_ios),
               onTap: () {
-                // Show about dialog or page
+                showAboutDialog(
+                  context: context,
+                  applicationName: 'Healthcare Chatbot',
+                  applicationVersion: '1.0.0',
+                  applicationLegalese: '© 2025 Your Name or Company',
+                );
               },
             ),
           ),
@@ -96,16 +92,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             elevation: 3,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: ListTile(
-              leading: Icon(Icons.help_outline, color: Colors.teal),
+              leading: Icon(Icons.help_outline, color: Theme.of(context).primaryColor),
               title: Text("Help & Feedback"),
               trailing: Icon(Icons.arrow_forward_ios),
               onTap: () {
-                // Navigate to help screen
+                // Navigate to help screen if exists
               },
             ),
           ),
           SizedBox(height: 20),
-
         ],
       ),
     );

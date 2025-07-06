@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // ✅ Used for time formatting
-
+import 'package:intl/intl.dart';
 
 class ReminderScreen extends StatefulWidget {
   @override
@@ -10,20 +9,20 @@ class ReminderScreen extends StatefulWidget {
 class _ReminderScreenState extends State<ReminderScreen> {
   final TextEditingController _medicineController = TextEditingController();
   TimeOfDay? _selectedTime;
-  String _selectedRepeat = 'Once'; // 🔰 Added: Repeat dropdown option
-  List<Map<String, dynamic>> _reminders = []; // 🔰 Store all reminders
+  String _selectedRepeat = 'Once';
+  List<Map<String, dynamic>> _reminders = [];
 
-  // 🔰 Convert time to AM/PM string
   String _formatTime(TimeOfDay time) {
     final now = DateTime.now();
     final dt = DateTime(now.year, now.month, now.day, time.hour, time.minute);
     return DateFormat.jm().format(dt);
   }
 
-  // 🔰 Time picker for reminder
   void _pickTime(BuildContext context) async {
-    final TimeOfDay? picked =
-    await showTimePicker(context: context, initialTime: TimeOfDay.now());
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
     if (picked != null) {
       setState(() {
         _selectedTime = picked;
@@ -31,7 +30,6 @@ class _ReminderScreenState extends State<ReminderScreen> {
     }
   }
 
-  // 🔰 Add reminder
   void _addReminder() {
     if (_medicineController.text.isNotEmpty && _selectedTime != null) {
       setState(() {
@@ -51,7 +49,6 @@ class _ReminderScreenState extends State<ReminderScreen> {
     }
   }
 
-  // 🔰 Edit reminder (pre-fill fields)
   void _editReminder(int index) {
     final reminder = _reminders[index];
     final parts = reminder['time'].split(':');
@@ -62,11 +59,10 @@ class _ReminderScreenState extends State<ReminderScreen> {
         minute: int.parse(parts[1]),
       );
       _selectedRepeat = reminder['repeat'];
-      _reminders.removeAt(index); // Remove old reminder before updating
+      _reminders.removeAt(index);
     });
   }
 
-  // 🔰 Delete reminder
   void _deleteReminder(int index) {
     setState(() {
       _reminders.removeAt(index);
@@ -78,31 +74,44 @@ class _ReminderScreenState extends State<ReminderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Medicine Reminders'),
-        backgroundColor: Colors.teal.shade700,
+        title: Text('Medicine Reminders',
+          style: TextStyle(
+            fontFamily: 'Glacial',
+            color: Colors.white,
+          ),),
+        backgroundColor: theme.primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 2,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // 🔰 Form Card UI
+            // 🔰 Reminder Form
             Card(
               elevation: 6,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              color: isDark ? Colors.grey[900] : Colors.white,
+              color: theme.cardColor,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
                     TextField(
                       controller: _medicineController,
+                      style: TextStyle(color: theme.textTheme.bodyLarge?.color),
                       decoration: InputDecoration(
                         labelText: 'Medicine Name',
-                        prefixIcon: Icon(Icons.medication_outlined),
+                        prefixIcon: Icon(Icons.medication_outlined, color: theme.iconTheme.color),
+                        labelStyle: TextStyle(color: theme.textTheme.bodySmall?.color),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: theme.dividerColor),
+                        ),
                       ),
                     ),
                     SizedBox(height: 10),
@@ -113,7 +122,10 @@ class _ReminderScreenState extends State<ReminderScreen> {
                             _selectedTime == null
                                 ? 'No time selected'
                                 : 'Time: ${_formatTime(_selectedTime!)}',
-                            style: TextStyle(fontSize: 16),
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: theme.textTheme.bodyMedium?.color,
+                            ),
                           ),
                         ),
                         ElevatedButton.icon(
@@ -121,7 +133,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
                           label: Text('Pick Time'),
                           onPressed: () => _pickTime(context),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.teal.shade400,
+                            backgroundColor: theme.colorScheme.primary,
                             foregroundColor: Colors.white,
                           ),
                         ),
@@ -136,12 +148,15 @@ class _ReminderScreenState extends State<ReminderScreen> {
                         value: value,
                       ))
                           .toList(),
-                      onChanged: (val) {
-                        setState(() => _selectedRepeat = val!);
-                      },
+                      onChanged: (val) => setState(() => _selectedRepeat = val!),
+                      dropdownColor: theme.cardColor,
                       decoration: InputDecoration(
                         labelText: 'Repeat',
-                        prefixIcon: Icon(Icons.repeat),
+                        labelStyle: TextStyle(color: theme.textTheme.bodySmall?.color),
+                        prefixIcon: Icon(Icons.repeat, color: theme.iconTheme.color),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: theme.dividerColor),
+                        ),
                       ),
                     ),
                     SizedBox(height: 10),
@@ -150,7 +165,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
                       icon: Icon(Icons.alarm_add),
                       label: Text('Save Reminder'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.teal.shade600,
+                        backgroundColor: theme.colorScheme.primary,
                         foregroundColor: Colors.white,
                         minimumSize: Size(double.infinity, 45),
                       ),
@@ -161,27 +176,42 @@ class _ReminderScreenState extends State<ReminderScreen> {
             ),
             SizedBox(height: 20),
 
-            // 🔰 Reminder List
+            // 🔰 Reminders List
             Expanded(
               child: _reminders.isEmpty
-                  ? Center(child: Text('No reminders set yet.'))
+                  ? Center(
+                child: Text(
+                  'No reminders set yet.',
+                  style: TextStyle(color: theme.textTheme.bodyMedium?.color),
+                ),
+              )
                   : ListView.builder(
                 itemCount: _reminders.length,
                 itemBuilder: (context, index) {
                   final r = _reminders[index];
                   final timeParts = r['time'].split(':');
-                  final formattedTime = _formatTime(TimeOfDay(
-                    hour: int.parse(timeParts[0]),
-                    minute: int.parse(timeParts[1]),
-                  ));
+                  final formattedTime = _formatTime(
+                    TimeOfDay(
+                      hour: int.parse(timeParts[0]),
+                      minute: int.parse(timeParts[1]),
+                    ),
+                  );
                   return Card(
                     elevation: 4,
+                    color: theme.cardColor,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10)),
                     child: ListTile(
-                      leading: Icon(Icons.notifications_active, color: Colors.teal),
-                      title: Text(r['medicine']),
-                      subtitle: Text('Time: $formattedTime | Repeat: ${r['repeat']}'),
+                      leading: Icon(Icons.notifications_active,
+                          color: theme.colorScheme.primary),
+                      title: Text(
+                        r['medicine'],
+                        style: TextStyle(color: theme.textTheme.bodyLarge?.color),
+                      ),
+                      subtitle: Text(
+                        'Time: $formattedTime | Repeat: ${r['repeat']}',
+                        style: TextStyle(color: theme.textTheme.bodyMedium?.color),
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

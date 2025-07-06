@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -7,8 +6,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-
-
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
@@ -17,102 +14,109 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submitLogin() {
     if (_formKey.currentState!.validate()) {
+      // Show modern snackbar
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login Successful')),
+        SnackBar(
+          content: Text(
+            '✔️ Login Successful',
+            style: TextStyle(
+              fontFamily: 'Glacial',
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: Color(0xFF00687A),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          duration: Duration(seconds: 3),
+          elevation: 8,
+        ),
       );
-      Navigator.pushReplacementNamed(context, '/home'); // Navigate to home
+
+      Navigator.pushReplacementNamed(context, '/home');
     }
   }
 
-  // 🔧 Common Boxed Input Decoration with green border on focus
-  InputDecoration _boxDecoration(String label) {
+  InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.teal.shade300, width: 1.0),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(8),
-          bottomRight: Radius.circular(8),
-        )
+      labelStyle: TextStyle(
+        fontFamily: 'Glacial',
+        color: Color(0xFF00687A),
       ),
-
+      filled: true,
+      fillColor: Colors.white,
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Color(0xFF00687A)),
+      ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.teal.shade600, width: 2.0),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(8),
-          topRight:Radius.circular(2),
-          bottomLeft: Radius.circular(2),
-          bottomRight: Radius.circular(8),
-        )
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Color(0xFF00687A), width: 2),
       ),
-      //Optional: contentPadding if needed
-      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-    // ✳️ AppBar with back arrow
-    appBar: AppBar(
-    leading: IconButton(
-    icon: Icon(Icons.arrow_back),
-    color: Colors.teal,
-    onPressed: () {
-    Navigator.pop(context); // Navigate back
-    },
-    ),
-    backgroundColor: Colors.teal.shade100,
-    elevation: 0,
-    ),
-
+      backgroundColor: Color(0xFFB4DBDC),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          color: Color(0xFF00687A),
+          onPressed: () => Navigator.pop(context),
+        ),
+        backgroundColor: Color(0xFFB4DBDC),
+        elevation: 0,
+      ),
       body: Padding(
-        padding: EdgeInsets.all(16.0),
+        padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
         child: Form(
           key: _formKey,
           child: ListView(
             children: [
-              // ✳️ Centered Boxed Title
+              // 🏷️ Title
               Center(
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  margin: EdgeInsets.only(top: 20, bottom: 20),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.teal, width: 2),
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.teal.shade300,
-                  ),
-                  child: Text(
-                    'Patient Login',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.teal.shade900,
-                    ),
+                child: Text(
+                  'Patient Login',
+                  style: TextStyle(
+                    fontFamily: 'Glacial',
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF00687A),
                   ),
                 ),
               ),
+              SizedBox(height: 32),
 
-              // ✳️ Email Field
+              // 🔹 Username / Email / Fullname field
               TextFormField(
                 controller: _usernameController,
-                decoration: _boxDecoration('Username'),
+                decoration: _inputDecoration('Username / Email / Full Name'),
+                style: TextStyle(fontFamily: 'Glacial'),
                 validator: (value) =>
-                value!.isEmpty ? 'Enter a valid username'
-                    : null,
+                value!.isEmpty ? 'Please enter your identifier' : null,
               ),
-              SizedBox(height: 12),
+              SizedBox(height: 16),
 
-              // 🔒 Password Field
+              // 🔒 Password field
               TextFormField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
-                decoration: _boxDecoration('Password').copyWith(
+                decoration: _inputDecoration('Password').copyWith(
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility
                           : Icons.visibility_off,
+                      color: Color(0xFF00687A),
                     ),
                     onPressed: () {
                       setState(() {
@@ -121,39 +125,42 @@ class _LoginPageState extends State<LoginPage> {
                     },
                   ),
                 ),
+                style: TextStyle(fontFamily: 'Glacial'),
                 validator: (value) =>
-                value!.isEmpty ? 'Enter your password' : null,
+                value!.isEmpty ? 'Please enter your password' : null,
               ),
-              SizedBox(height: 20),
+              SizedBox(height: 24),
 
-              // ✳️ Styled Login Button
+              // 🔘 Login Button
               ElevatedButton(
                 onPressed: _submitLogin,
-                style: ButtonStyle(
-                  backgroundColor:
-                  MaterialStateProperty.resolveWith<Color>(
-                        (Set<MaterialState> states) {
-                      if (states.contains(MaterialState.pressed)) {
-                        return Colors.teal.shade500;
-                      }
-                      return Colors.teal.shade700;
-                    },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF00687A),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  textStyle: TextStyle(
+                    fontFamily: 'Glacial',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
                   ),
-                  foregroundColor:
-                  MaterialStateProperty.all<Color>(Colors.white),
-                  textStyle: MaterialStateProperty.all<TextStyle>(
-                    TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: Text('Login'),
               ),
+              SizedBox(height: 12),
 
-              // ✳️ Register Redirect Link
+              // 🔗 Register redirect
               TextButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/register');
-                },
-                child: Text('Don’t have an account? Register now'),
+                onPressed: () => Navigator.pushNamed(context, '/register'),
+                child: Text(
+                  'Don’t have an account? Register now',
+                  style: TextStyle(
+                    fontFamily: 'Glacial',
+                    color: Colors.black87,
+                  ),
+                ),
               ),
             ],
           ),

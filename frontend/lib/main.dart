@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-//import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'theme_provider.dart'; // ✅ import this
 import 'registration_page.dart';
 import 'login_page.dart';
 import 'splash_screen.dart';
@@ -10,17 +11,74 @@ import 'chatbot_screen.dart';
 import 'settings_screen.dart';
 import 'history_screen.dart';
 import 'reminder_screen.dart';
+
 void main() {
-  runApp(HealthcareChatbotApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: HealthcareChatbotApp(),
+    ),
+  );
 }
 
 class HealthcareChatbotApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return MaterialApp(
       title: 'Healthcare Chatbot',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.teal),
+      themeMode: themeProvider.currentTheme, // ✅ dynamic switching
+      theme: ThemeData(
+        scaffoldBackgroundColor: Color(0xFFB4DBDC),
+        primaryColor: Color(0xFF00687A),
+        fontFamily: 'Glacial',
+        textTheme: ThemeData.light().textTheme.copyWith(
+          headlineLarge: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF00687A),
+          ),
+          bodyLarge: TextStyle(
+            fontSize: 18,
+            color: Color(0xFF00687A),
+          ),
+          bodyMedium: TextStyle(
+            fontSize: 16,
+            color: Color(0xFF00687A),
+          ),
+        ),
+        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.teal).copyWith(
+          primary: Color(0xFF00687A),
+          secondary: Colors.tealAccent,
+        ),
+      ),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: Color(0xFF1A1A1A),
+        primaryColor: Colors.tealAccent.shade400,
+        fontFamily: 'Glacial',
+        textTheme: ThemeData.dark().textTheme.copyWith(
+          headlineLarge: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: Colors.tealAccent,
+          ),
+          bodyLarge: TextStyle(
+            fontSize: 18,
+            color: Colors.white,
+          ),
+          bodyMedium: TextStyle(
+            fontSize: 16,
+            color: Colors.white70,
+          ),
+        ),
+        colorScheme: ColorScheme.dark().copyWith(
+          primary: Colors.tealAccent,
+          secondary: Colors.tealAccent,
+        ),
+      ),
       home: SplashScreen(),
       routes: {
         '/splash': (context) => SplashScreen(),
@@ -33,8 +91,6 @@ class HealthcareChatbotApp extends StatelessWidget {
         '/Settings': (context) => SettingsScreen(),
         '/History': (context) => HistoryScreen(),
         '/Reminder': (context) => ReminderScreen(),
-
-
       },
     );
   }

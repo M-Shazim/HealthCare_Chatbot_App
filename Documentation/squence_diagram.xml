@@ -7,25 +7,52 @@
         <mxCell id="1" parent="0"/>
         <!-- Lifelines -->
         <mxCell id="2" value="User" style="swimlane;horizontal=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="40" width="80" height="400" as="geometry"/>
+          <mxGeometry x="40" y="40" width="80" height="600" as="geometry"/>
         </mxCell>
         <mxCell id="3" value="Chatbot" style="swimlane;horizontal=0;" vertex="1" parent="1">
-          <mxGeometry x="180" y="40" width="80" height="400" as="geometry"/>
+          <mxGeometry x="180" y="40" width="80" height="600" as="geometry"/>
         </mxCell>
         <mxCell id="4" value="Database" style="swimlane;horizontal=0;" vertex="1" parent="1">
-          <mxGeometry x="320" y="40" width="80" height="400" as="geometry"/>
+          <mxGeometry x="320" y="40" width="80" height="600" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Doctor" style="swimlane;horizontal=0;" vertex="1" parent="1">
+          <mxGeometry x="460" y="40" width="80" height="600" as="geometry"/>
         </mxCell>
         <!-- Messages -->
-        <mxCell id="5" value="Enter Symptoms" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="2" target="3">
+        <mxCell id="6" value="Login/Register" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="2" target="3">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="6" value="Analyze Symptoms" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="4">
+        <mxCell id="7" value="Validate Credentials" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="4">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="7" value="Symptoms Data" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="4" target="3">
+        <mxCell id="8" value="Auth Result" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="4" target="3">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="8" value="Show Suggestions" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="2">
+        <mxCell id="9" value="Show Chat UI" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="Enter Symptoms" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="2" target="3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="Analyze Symptoms" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="Retrieve Medical Data" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="4" target="3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="Suggest Diagnosis/Treatment" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="Escalate to Doctor (if needed)" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="Review & Respond" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="5" target="3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="Show Doctor's Advice" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="3" target="2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="End Session" style="edgeStyle=orthogonalEdgeStyle;endArrow=blockThin;" edge="1" parent="1" source="2" target="3">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
       </root>

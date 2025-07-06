@@ -22,15 +22,27 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   Widget _buildMessage(Map<String, String> message) {
     bool isUser = message['sender'] == 'user';
+    final theme = Theme.of(context);
+    final bubbleColor = isUser
+        ? theme.primaryColor
+        : theme.brightness == Brightness.dark
+        ? Colors.grey[800]
+        : Colors.grey.shade200;
+
+    final textColor = isUser
+        ? Colors.white
+        : theme.brightness == Brightness.dark
+        ? Colors.white
+        : Colors.black87;
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-        padding: EdgeInsets.all(12),
+        margin: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
         decoration: BoxDecoration(
-          color: isUser ? Colors.teal.shade400 : Colors.grey.shade200,
+          color: bubbleColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
@@ -40,7 +52,10 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         ),
         child: Text(
           message['text'] ?? '',
-          style: TextStyle(color: isUser ? Colors.white : Colors.black87, fontSize: 16),
+          style: TextStyle(
+            color: textColor,
+            fontSize: 15,
+          ),
         ),
       ),
     );
@@ -48,70 +63,98 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Chat with HealthBot 🤖'),
-        backgroundColor: Colors.teal.shade700,
-      ),
-      body: Stack(
-        children: [
-          Opacity(
-            opacity: 0.3,
-            child: SizedBox(
-              height: screenHeight,
-              width: screenWidth,
-              child: Image.asset(("assets/chat image.png"),
-                fit: BoxFit.cover,
-              ),
-            ),
-    ),
-
-
-      //Chat UI
-      Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              reverse: true,
-              padding: EdgeInsets.symmetric(vertical: 10),
-              itemCount: _messages.length,
-              itemBuilder: (context, index) {
-                final message = _messages[_messages.length - 1 - index];
-                return _buildMessage(message);
-              },
-            ),
-          ),
-          Divider(height: 1),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            color: Colors.white.withOpacity(0.7),
-            child: Row(
+        backgroundColor: theme.primaryColor,
+        elevation: 4,
+        toolbarHeight: 65,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Row(
+          children: [
+            Icon(Icons.smart_toy_rounded, color: Colors.white),
+            SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      hintText: 'Type your message...',
-                      border: InputBorder.none,
-                    ),
-                    onSubmitted: (_) => _sendMessage(),
-                  ),
+                Text(
+                  "HealthBot",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
-                IconButton(
-                  icon: Icon(Icons.send, color: Colors.teal.shade700),
-                  onPressed: _sendMessage,
+                Text(
+                  "Your smart assistant",
+                  style: TextStyle(fontSize: 12, color: Colors.white70),
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ],
-    ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // 🔹 Chat Messages
+            Expanded(
+              child: ListView.builder(
+                reverse: true,
+                padding: EdgeInsets.symmetric(vertical: 10),
+                itemCount: _messages.length,
+                itemBuilder: (context, index) {
+                  final message = _messages[_messages.length - 1 - index];
+                  return _buildMessage(message);
+                },
+              ),
+            ),
+
+            // 🔹 Input Box
+            Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 14),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[900] : Colors.white,
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: [
+                    if (!isDark)
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      )
+                  ],
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: TextStyle(color: theme.textTheme.bodyMedium?.color),
+                        decoration: InputDecoration(
+                          hintText: 'Type your message...',
+                          hintStyle: TextStyle(color: isDark ? Colors.white60 : Colors.black54),
+                          border: InputBorder.none,
+                        ),
+                        onSubmitted: (_) => _sendMessage(),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.send, color: theme.primaryColor),
+                      onPressed: _sendMessage,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
-

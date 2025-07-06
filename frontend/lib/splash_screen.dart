@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'dart:async';
 
 class SplashScreen extends StatefulWidget {
@@ -11,8 +12,12 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // Navigate to RegistrationPage after 3 seconds
-    Timer(Duration(seconds: 5), () {
+    // Hide both status and navigation bars
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
+
+    Timer(Duration(seconds: 2), () {
+      // Restore the UI before navigation
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       Navigator.pushReplacementNamed(context, '/welcome');
     });
   }
@@ -20,56 +25,14 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.teal.shade500,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-
-            // ✅ 🏷️ Title
-            Text(
-              'HealthTalk',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Colors.teal.shade900,
-              ),
-              textAlign: TextAlign.center,
-            ),
-
-            SizedBox(height: 12),
-
-            // ✅ 📝 Subtitle
-            Text(
-              'Your health assistant at your fingertips',
-              style: TextStyle(
-                fontSize: 24,
-                color: Colors.teal.shade900,
-              ),
-              textAlign: TextAlign.center,
-            ),
-
-            SizedBox(height: 30),
-
-
-            // ✅ 🖼️ Add image from assets or network
-            Center(
-              child: Image.asset(
-                'assets/spl img.png', // 👈 Change this path as per your asset
-                height: 160,  // 🔧 control image height
-                width: 300,   // 🔧 control image width
-                fit: BoxFit.contain,
-              )
-
-            ),
-
-            SizedBox(height: 30),
-
-            // 🔄 Loading Indicator
-            CircularProgressIndicator(
-              color: Colors.teal.shade700,
-            ),
-          ],
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/splash_image.png'),
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );

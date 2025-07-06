@@ -13,176 +13,233 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
-  //final TextEditingController _genderController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _dobController = TextEditingController(); // ✳️ DOB controller added
-  String? _selectedGender; // ✳️ Added for dropdown gender
+  String? _selectedGender;
+
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registered Successfully')),
+        SnackBar(
+          content: Text(
+            'Registered Successfully!',
+            style: TextStyle(
+              fontFamily: 'Glacial',
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: Color(0xFF00687A), // theme teal
+          behavior: SnackBarBehavior.floating, // makes it float above UI
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          duration: Duration(seconds: 3),
+          elevation: 8,
+        ),
       );
       Navigator.pushNamed(context, '/login');
     }
   }
 
-  // 🔧 Common Boxed Input Decoration with green border on focus
-  InputDecoration _boxDecoration(String label,) {
-    final borderRadius = BorderRadius.only(
-    topLeft: Radius.circular(8),
-    bottomRight: Radius.circular(2),
-    );
-
-
+  InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.teal.shade300, width: 1.0),
-        borderRadius: borderRadius,
-
+      labelStyle: TextStyle(
+        fontFamily: 'Glacial',
+        color: Color(0xFF00687A),
       ),
-
+      filled: true,
+      fillColor: Colors.white,
+      isDense: true, // 👈 Important to reduce extra height
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14), // ✅ Balanced padding
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Color(0xFF00687A)),
+      ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.teal.shade600, width: 2.0),
-        borderRadius: borderRadius,
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Color(0xFF00687A), width: 2),
       ),
-      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
     );
   }
+
+
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // 🔁 Removed AppBar — we'll use custom title in body
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              // ✳️ CUSTOM CENTERED BOXED TITLE
-              Center(
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  margin: EdgeInsets.only(top: 20, bottom: 20),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.teal, width: 2),
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.teal.shade300,
-                  ),
+      backgroundColor: Color(0xFFB4DBDC),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+
+                // 🏷️ Title
+                Center(
                   child: Text(
                     'Patient Registration',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontFamily: 'Glacial',
+                      fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      color: Colors.teal.shade900,
+                      color: Color(0xFF00687A),
                     ),
                   ),
                 ),
-              ),
 
-              TextFormField(
-                controller: _nameController,
-                decoration: _boxDecoration('Full Name'),
-                validator: (value) =>
-                value!.isEmpty ? 'Please enter your name' : null,
-              ),
-              SizedBox(height: 12),
+                SizedBox(height: 30),
 
-              TextFormField(
-                controller: _usernameController,
-                decoration: _boxDecoration('Username'),
-                validator: (value) =>
-                value!.isEmpty ? 'Please enter your username' : null,
-              ),
-              SizedBox(height: 12),
+                // 🧍 Full Name
+                TextFormField(
+                  controller: _nameController,
+                  decoration: _inputDecoration('Full Name'),
+                  validator: (value) =>
+                  value!.isEmpty ? 'Please enter your name' : null,
+                ),
+                SizedBox(height: 14),
 
-              TextFormField(
-                controller: _ageController,
-                decoration: _boxDecoration('Age'),
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly
-                ],
-                validator: (value) =>
-                value!.isEmpty ? 'Please enter your age' : null,
-              ),
-              SizedBox(height: 12),
+                // 👤 Username
+                TextFormField(
+                  controller: _usernameController,
+                  decoration: _inputDecoration('Username'),
+                  validator: (value) =>
+                  value!.isEmpty ? 'Please enter a username' : null,
+                ),
+                SizedBox(height: 14),
 
-              // Gender Dropdown
-              DropdownButtonFormField<String>(
-                value: _selectedGender,
-                decoration: _boxDecoration('Gender'),
-                items: ['Male', 'Female', 'Other']
+                // 🎂 Age
+                TextFormField(
+                  controller: _ageController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _inputDecoration('Age'),
+                  validator: (value) =>
+                  value!.isEmpty ? 'Please enter your age' : null,
+                ),
+                SizedBox(height: 14),
+
+                // 🚻 Gender
+            DropdownButtonFormField<String>(
+              value: _selectedGender,
+              decoration: _inputDecoration('Gender'),
+              style: TextStyle(
+                fontFamily: 'Glacial',
+                fontSize: 16,
+                color: Color(0xFF00687A),
+              ),
+              icon: Icon(Icons.arrow_drop_down, color: Color(0xFF00687A)),
+              dropdownColor: Colors.white,
+              items: ['Male', 'Female', 'Other']
                   .map((gender) => DropdownMenuItem(
-                  value: gender,
-                  child: Text(gender),
-                ))
+                value: gender,
+                child: Text(
+                  gender,
+                  style: TextStyle(
+                    fontFamily: 'Glacial',
+                    fontSize: 16,
+                  ),
+                ),
+              ))
                   .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedGender = value;
-                  });
-                },
-                validator: (value) =>
-                    value == null ? 'Please select your gender' : null,
-              ),
-              SizedBox(height: 12),
+              onChanged: (value) {
+                setState(() {
+                  _selectedGender = value;
+                });
+              },
+              validator: (value) => value == null ? 'Please select your gender' : null,
+            ),
 
-              TextFormField(
-                controller: _emailController,
-                decoration: _boxDecoration('Email'),
-                validator: (value) => value!.isEmpty || !value.contains('@')
-                    ? 'Enter a valid email'
-                    : null,
-              ),
-              SizedBox(height: 12),
+            SizedBox(height: 14),
 
-              TextFormField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: _boxDecoration('Password').copyWith(
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword
-                        ? Icons.visibility
-                        : Icons.visibility_off),
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
+                // 📧 Email
+                TextFormField(
+                  controller: _emailController,
+                  decoration: _inputDecoration('Email'),
+                  validator: (value) => value!.isEmpty || !value.contains('@')
+                      ? 'Enter a valid email'
+                      : null,
+                ),
+                SizedBox(height: 14),
+
+                // 🔐 Password
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  decoration: _inputDecoration('Password').copyWith(
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        color: Colors.teal.shade700,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                    ),
+                  ),
+                  validator: (value) =>
+                  value!.length < 6 ? 'Password too short' : null,
+                ),
+
+                SizedBox(height: 30),
+
+                // ✅ Register Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _submitForm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFF00687A),
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      'Register',
+                      style: TextStyle(
+                        fontFamily: 'Glacial',
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+
+                      ),
+                    ),
                   ),
                 ),
-                validator: (value) =>
-                value!.length < 6 ? 'Password too short' : null,
-              ),
-              SizedBox(height: 20),
 
-              ElevatedButton(
-                onPressed: _submitForm,
-                style: ButtonStyle(
-                  backgroundColor:
-                  MaterialStateProperty.resolveWith<Color>(
-                        (Set<MaterialState> states) {
-                      if (states.contains(MaterialState.pressed)) {
-                        return Colors.teal.shade500;
-                      }
-                      return Colors.teal.shade700;
+                SizedBox(height: 14),
+
+                // 🔁 Already registered
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/login');
                     },
+                    child: Text(
+                      'Already have an account? Login here',
+                      style: TextStyle(
+                        fontFamily: 'Glacial',
+                        color: Color(0xFF00687A),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                  foregroundColor: MaterialStateProperty.all<Color>(Colors.white),
-                  textStyle: MaterialStateProperty.all<TextStyle>(
-                    TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                ),
-                child: Text('Register'),
-              ),
-
-              TextButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/login');
-                },
-                child: Text('Already have an account? Login here'),
-              ),
-            ],
+                )
+              ],
+            ),
           ),
         ),
       ),
