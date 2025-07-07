@@ -1,0 +1,56 @@
+<mxfile host="app.diagrams.net" modified="2023-05-30T10:00:00.000Z" agent="Mozilla/5.0" version="21.3.7" etag="healthcare-chatbot-dfd-0" type="device">
+  <diagram id="healthcare-chatbot-dfd-level0" name="Healthcare Chatbot DFD Level 0">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Patient" style="html=1;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="140" y="240" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Healthcare Provider" style="html=1;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="590" y="240" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Healthcare Chatbot System" style="shape=ellipse;html=1;dashed=0;whiteSpace=wrap;perimeter=ellipsePerimeter;" vertex="1" parent="1">
+          <mxGeometry x="340" y="210" width="150" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="User Queries" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="2" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="240" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" value="Healthcare Information" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="4" target="2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="290" as="sourcePoint" />
+            <mxPoint x="240" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="Appointment Requests" style="html=1;verticalAlign=bottom;endArrow=block;exitX=1;exitY=0.5;rounded=0;" edge="1" parent="1" source="4" target="3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="240" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" value="Available Slots" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="280" as="sourcePoint" />
+            <mxPoint x="500" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" value="System Administrator" style="html=1;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="365" y="410" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="Configuration &amp; Maintenance" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0.5;entryY=1;rounded=0;" edge="1" parent="1" source="9" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414.5" y="400" as="sourcePoint" />
+            <mxPoint x="414.5" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value="System Reports" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0.75;entryY=0;exitX=0.75;exitY=1;rounded=0;" edge="1" parent="1" source="4" target="9">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="320" as="sourcePoint" />
+            <mxPoint x="440" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,175 @@
+<mxfile host="app.diagrams.net" modified="2023-05-30T10:00:00.000Z" agent="Mozilla/5.0" version="21.3.7" etag="healthcare-chatbot-dfd-1" type="device">
+  <diagram id="healthcare-chatbot-dfd-level1" name="Healthcare Chatbot DFD Level 1">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Patient" style="html=1;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Healthcare Provider" style="html=1;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="710" y="200" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="System Administrator" style="html=1;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="1.0&lt;br&gt;User Interface &amp; Chat Management" style="shape=ellipse;html=1;dashed=0;whiteSpace=wrap;perimeter=ellipsePerimeter;" vertex="1" parent="1">
+          <mxGeometry x="190" y="180" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="2.0&lt;br&gt;Natural Language Processing" style="shape=ellipse;html=1;dashed=0;whiteSpace=wrap;perimeter=ellipsePerimeter;" vertex="1" parent="1">
+          <mxGeometry x="380" y="180" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="3.0&lt;br&gt;Appointment Scheduler" style="shape=ellipse;html=1;dashed=0;whiteSpace=wrap;perimeter=ellipsePerimeter;" vertex="1" parent="1">
+          <mxGeometry x="560" y="180" width="120" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="4.0&lt;br&gt;Knowledge Base Management" style="shape=ellipse;html=1;dashed=0;whiteSpace=wrap;perimeter=ellipsePerimeter;" vertex="1" parent="1">
+          <mxGeometry x="380" y="330" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="5.0&lt;br&gt;System Administration" style="shape=ellipse;html=1;dashed=0;whiteSpace=wrap;perimeter=ellipsePerimeter;" vertex="1" parent="1">
+          <mxGeometry x="190" y="460" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="D1: User Profiles" style="html=1;dashed=0;whiteSpace=wrap;shape=partialRectangle;right=0;left=0;" vertex="1" parent="1">
+          <mxGeometry x="160" y="310" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="D2: Knowledge Base" style="html=1;dashed=0;whiteSpace=wrap;shape=partialRectangle;right=0;left=0;" vertex="1" parent="1">
+          <mxGeometry x="530" y="330" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="D3: Appointment DB" style="html=1;dashed=0;whiteSpace=wrap;shape=partialRectangle;right=0;left=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="260" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="D4: Chat History" style="html=1;dashed=0;whiteSpace=wrap;shape=partialRectangle;right=0;left=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="310" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="D5: System Logs" style="html=1;dashed=0;whiteSpace=wrap;shape=partialRectangle;right=0;left=0;" vertex="1" parent="1">
+          <mxGeometry x="380" y="460" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="User Queries" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="2" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="214.5" as="sourcePoint" />
+            <mxPoint x="190" y="214.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="Healthcare Info" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="5" target="2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="190" y="244.5" as="sourcePoint" />
+            <mxPoint x="140" y="244.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" value="Query Text" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="214.5" as="sourcePoint" />
+            <mxPoint x="380" y="214.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="Response Text" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="6" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="244.5" as="sourcePoint" />
+            <mxPoint x="330" y="244.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="Appointment Request" style="html=1;verticalAlign=bottom;endArrow=block;exitX=1;exitY=0.5;rounded=0;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="214.5" as="sourcePoint" />
+            <mxPoint x="560" y="214.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="Appointment Status" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="7" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="244.5" as="sourcePoint" />
+            <mxPoint x="510" y="244.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="21" value="Appointment Request" style="html=1;verticalAlign=bottom;endArrow=block;exitX=1;exitY=0.5;rounded=0;" edge="1" parent="1" source="7" target="3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="214.5" as="sourcePoint" />
+            <mxPoint x="710" y="214.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" value="Available Slots" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="3" target="7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="244.5" as="sourcePoint" />
+            <mxPoint x="680" y="244.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" value="Store User Data" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0.5;entryY=0;rounded=0;" edge="1" parent="1" source="5" target="10">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="270" as="sourcePoint" />
+            <mxPoint x="220" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" value="Get User Data" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0.5;exitY=0;rounded=0;" edge="1" parent="1" source="10" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230" y="310" as="sourcePoint" />
+            <mxPoint x="230" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" value="Store Chat" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0.5;entryY=0;rounded=0;" edge="1" parent="1" source="5" target="13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="270" as="sourcePoint" />
+            <mxPoint x="330" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" value="Store Appointment" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0.5;entryY=0;rounded=0;" edge="1" parent="1" source="7" target="12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="620" y="270" as="sourcePoint" />
+            <mxPoint x="620" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" value="Query" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;rounded=0;" edge="1" parent="1" source="6" target="8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="270" as="sourcePoint" />
+            <mxPoint x="450" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" value="Response" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0.5;exitY=0;entryX=0.5;entryY=1;rounded=0;" edge="1" parent="1" source="8" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="430" y="330" as="sourcePoint" />
+            <mxPoint x="430" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="Update KB" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="8" target="11">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="360" as="sourcePoint" />
+            <mxPoint x="570" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" value="Retrieve Data" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="11" target="8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="380" as="sourcePoint" />
+            <mxPoint x="480" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="Configuration" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="4" target="9">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="504.5" as="sourcePoint" />
+            <mxPoint x="190" y="504.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" value="System Reports" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.75;rounded=0;" edge="1" parent="1" source="9" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="190" y="534.5" as="sourcePoint" />
+            <mxPoint x="140" y="534.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="Update KB" style="html=1;verticalAlign=bottom;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=1;rounded=0;" edge="1" parent="1" source="9" target="11">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="505" as="sourcePoint" />
+            <mxPoint x="520" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" value="Log Events" style="html=1;verticalAlign=bottom;endArrow=block;entryX=0;entryY=0.5;rounded=0;" edge="1" parent="1" source="9" target="14">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="330" y="475" as="sourcePoint" />
+            <mxPoint x="380" y="475" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" value="System Metrics" style="html=1;verticalAlign=bottom;endArrow=block;exitX=0;exitY=0.5;rounded=0;" edge="1" parent="1" source="14" target="9">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="504.5" as="sourcePoint" />
+            <mxPoint x="340" y="504.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
