@@ -11,6 +11,9 @@ import 'chatbot_screen.dart';
 import 'settings_screen.dart';
 import 'history_screen.dart';
 import 'reminder_screen.dart';
+import 'suggested_medication_screen.dart';
+import 'report_screen.dart';
+import 'appointment_screen.dart';
 
 void main() {
   runApp(
@@ -91,6 +94,9 @@ class HealthcareChatbotApp extends StatelessWidget {
         '/Settings': (context) => SettingsScreen(),
         '/History': (context) => HistoryScreen(),
         '/Reminder': (context) => ReminderScreen(),
+        '/Suggested_Medication': (context) => SuggestedMedicationScreen(),
+        '/Report_generation': (context) => ReportScreen(),
+        '/Appointments': (context) => AppointmentScreen(),
       },
     );
   }
