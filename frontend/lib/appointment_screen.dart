@@ -11,6 +11,7 @@ class AppointmentScreen extends StatelessWidget {
       'time': '10:00 AM - 2:00 PM',
     },
     {
+
       'symptom': 'Hepatitis',
       'name': 'Dr. Faisal Khan',
       'specialization': 'Gastroenterologist',

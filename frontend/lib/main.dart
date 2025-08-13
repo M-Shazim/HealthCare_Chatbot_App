@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'theme_provider.dart'; // ✅ import this
-import 'registration_page.dart';
-import 'login_page.dart';
+import 'theme_provider.dart'; //
+import 'auth/registration_page.dart';
+import 'auth/login_page.dart';
 import 'splash_screen.dart';
 import 'welcome_screen.dart';
 import 'home_screen.dart';
@@ -15,7 +15,10 @@ import 'suggested_medication_screen.dart';
 import 'report_screen.dart';
 import 'appointment_screen.dart';
 
-void main() {
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+Future<void> main() async {
+  await dotenv.load(fileName: ".env");
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),

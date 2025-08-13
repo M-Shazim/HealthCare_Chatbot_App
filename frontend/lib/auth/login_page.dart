@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import '../config/config.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -8,36 +11,117 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  void _submitLogin() {
-    if (_formKey.currentState!.validate()) {
-      // Show modern snackbar
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '✔️ Login Successful',
-            style: TextStyle(
-              fontFamily: 'Glacial',
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-              color: Colors.white,
-            ),
-          ),
-          backgroundColor: Color(0xFF00687A),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          duration: Duration(seconds: 3),
-          elevation: 8,
-        ),
-      );
 
-      Navigator.pushReplacementNamed(context, '/home');
+  Future<void> _submitLogin() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true); // ✅ Added: Start loading
+
+      try {
+        // ✅ Added: API URL from .env file
+        final String apiUrl = ApiConfig.login;
+
+        print(jsonEncode({
+          "username_or_email": _usernameController.text.trim(),
+          "password": _passwordController.text.trim(),
+        }));
+
+
+        // ✅ Added: HTTP POST request
+        final response = await http.post(
+          Uri.parse(apiUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "username_or_email": _usernameController.text.trim(),
+            "password": _passwordController.text.trim(),
+          }),
+        );
+
+        print(response.statusCode);
+        print(response.body);
+
+
+        // ✅ Added: Handle API response
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+
+          if (data.containsKey("access")) {
+            // Login successful
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  '✔️ Login Successful',
+                  style: TextStyle(
+                    fontFamily: 'Glacial',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: Colors.white,
+                  ),
+                ),
+                backgroundColor: Color(0xFF00687A),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                duration: Duration(seconds: 3),
+                elevation: 8,
+              ),
+            );
+
+            Navigator.pushReplacementNamed(context, '/home');
+
+          } else {
+            // Something went wrong
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  data["detail"] ?? "Invalid credentials",
+                  style: TextStyle(
+                    fontFamily: 'Glacial',
+                    color: Colors.white,
+                  ),
+                ),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Error: ${response.statusCode}",
+                style: TextStyle(
+                  fontFamily: 'Glacial',
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } catch (e) {
+        // ✅ Added: Catch network/API errors
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "Connection error: $e",
+              style: TextStyle(
+                fontFamily: 'Glacial',
+                color: Colors.white,
+              ),
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      } finally {
+        setState(() => _isLoading = false); // ✅ Added: Stop loading
+      }
     }
   }
 
@@ -133,7 +217,7 @@ class _LoginPageState extends State<LoginPage> {
 
               // 🔘 Login Button
               ElevatedButton(
-                onPressed: _submitLogin,
+                onPressed: _isLoading ? null : _submitLogin,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color(0xFF00687A),
                   foregroundColor: Colors.white,
@@ -147,7 +231,9 @@ class _LoginPageState extends State<LoginPage> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: Text('Login'),
+                child: _isLoading // ✅ Added: Loading indicator
+                    ? CircularProgressIndicator(color: Colors.white)
+                    : Text('Login'),
               ),
               SizedBox(height: 12),
 

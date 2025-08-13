@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import '../config/config.dart';
 
 class RegistrationPage extends StatefulWidget {
   @override
@@ -9,38 +12,96 @@ class RegistrationPage extends StatefulWidget {
 class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
-  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _FirstNameController = TextEditingController();
+  final TextEditingController _LastNameController = TextEditingController();
+
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   String? _selectedGender;
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Registered Successfully!',
-            style: TextStyle(
-              fontFamily: 'Glacial',
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-              color: Colors.white,
+      setState(() => _isLoading = true);
+
+      try {
+        final String apiUrl = ApiConfig.register;
+
+        final response = await http.post(
+          Uri.parse(apiUrl),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "first_name": _FirstNameController.text.trim(),
+            "last_name": _LastNameController.text.trim(),
+
+            "username": _usernameController.text.trim(),
+            "age": int.tryParse(_ageController.text.trim()) ?? 0,
+            "gender": _selectedGender,
+            "email": _emailController.text.trim(),
+            "password": _passwordController.text.trim(),
+          }),
+        );
+
+        if (response.statusCode == 201 || response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                data["message"] ?? "Registered Successfully!",
+                style: TextStyle(
+                  fontFamily: 'Glacial',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: Color(0xFF00687A),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              duration: Duration(seconds: 3),
+              elevation: 8,
             ),
+          );
+
+          Navigator.pushReplacementNamed(context, '/login');
+        } else {
+          final data = jsonDecode(response.body);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                data["detail"] ?? "Registration failed",
+                style: TextStyle(
+                  fontFamily: 'Glacial',
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "Connection error: $e",
+              style: TextStyle(
+                fontFamily: 'Glacial',
+                color: Colors.white,
+              ),
+            ),
+            backgroundColor: Colors.red,
           ),
-          backgroundColor: Color(0xFF00687A), // theme teal
-          behavior: SnackBarBehavior.floating, // makes it float above UI
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          duration: Duration(seconds: 3),
-          elevation: 8,
-        ),
-      );
-      Navigator.pushNamed(context, '/login');
+        );
+      } finally {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -98,13 +159,19 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
                 // 🧍 Full Name
                 TextFormField(
-                  controller: _nameController,
-                  decoration: _inputDecoration('Full Name'),
+                  controller: _FirstNameController,
+                  decoration: _inputDecoration('First Name'),
                   validator: (value) =>
-                  value!.isEmpty ? 'Please enter your name' : null,
+                  value!.isEmpty ? 'Please enter your first name' : null,
                 ),
                 SizedBox(height: 14),
-
+                TextFormField(
+                  controller: _LastNameController,
+                  decoration: _inputDecoration('Last Name'),
+                  validator: (value) =>
+                  value!.isEmpty ? 'Please enter your last name' : null,
+                ),
+                SizedBox(height: 14),
                 // 👤 Username
                 TextFormField(
                   controller: _usernameController,
