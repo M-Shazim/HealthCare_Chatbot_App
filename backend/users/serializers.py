@@ -6,10 +6,22 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth import authenticate
 from django.utils.translation import gettext_lazy as _
 
+from rest_framework import serializers
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+from users.models import CustomUser
+from django.core.mail import send_mail
+from django.conf import settings
+
 class CustomUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ['id', 'username', 'email', 'password', 'bio', 'age', 'gender']
+        fields = [
+            'id', 'username', 'email', 'password',
+            'first_name', 'last_name',  # ✅ Add these
+            'bio', 'age', 'gender'
+        ]
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
@@ -55,16 +67,6 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
             'refresh': str(refresh),
             'access': str(refresh.access_token),
         }
-
-
-
-from rest_framework import serializers
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes, force_str
-from users.models import CustomUser
-from django.core.mail import send_mail
-from django.conf import settings
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

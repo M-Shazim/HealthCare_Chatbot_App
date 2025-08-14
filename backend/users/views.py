@@ -5,6 +5,11 @@ from users.serializers import CustomUserSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 from users.serializers import MyTokenObtainPairSerializer
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+
 # Register endpoint (open to everyone)
 class RegisterUserView(generics.CreateAPIView):
     queryset = CustomUser.objects.all()
@@ -25,8 +30,6 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
     lookup_field = "pk"
 
 
-# class MyTokenObtainPairView(TokenObtainPairView):
-#     serializer_class = MyTokenObtainPairSerializer
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
@@ -105,10 +108,6 @@ class PasswordResetConfirmView(generics.GenericAPIView):
         return Response({"detail": "Password has been reset successfully."})
 
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status, permissions
-from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -124,18 +123,3 @@ class LogoutView(APIView):
         except TokenError:
             return Response({"error": "Invalid or expired token"}, status=status.HTTP_400_BAD_REQUEST)
 
-# from django.shortcuts import render
-# from rest_framework import generics
-# from users.models import CustomUser
-# from users.serializers import CustomUserSerializer
-
-# # Create your views here.
-
-# class CustomUserCreate(generics.ListCreateAPIView):
-#     queryset = CustomUser.objects.all()
-#     serializer_class = CustomUserSerializer
-
-# class CustomUserRetrieveUpdateDestroy(generics.RetrieveUpdateDestroyAPIView):
-#     queryset = CustomUser.objects.all()
-#     serializer_class = CustomUserSerializer   
-#     lookup_field = "pk"
