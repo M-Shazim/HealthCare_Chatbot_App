@@ -19,8 +19,10 @@ class CustomUserSerializer(serializers.ModelSerializer):
         model = CustomUser
         fields = [
             'id', 'username', 'email', 'password',
-            'first_name', 'last_name',  # ✅ Add these
-            'bio', 'age', 'gender'
+            'first_name', 'last_name',  # Add these
+            'bio', 'age', 'gender',
+            'phone',  # new
+            'location',      # new
         ]
         extra_kwargs = {'password': {'write_only': True}}
 
