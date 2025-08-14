@@ -34,14 +34,16 @@ class _RegistrationPageState extends State<RegistrationPage> {
           Uri.parse(apiUrl),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
+
+            "username": _usernameController.text.trim(),
+            "email": _emailController.text.trim(),
+            "password": _passwordController.text.trim(),
+
             "first_name": _FirstNameController.text.trim(),
             "last_name": _LastNameController.text.trim(),
 
-            "username": _usernameController.text.trim(),
             "age": int.tryParse(_ageController.text.trim()) ?? 0,
             "gender": _selectedGender,
-            "email": _emailController.text.trim(),
-            "password": _passwordController.text.trim(),
           }),
         );
 

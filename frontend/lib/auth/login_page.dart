@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config/config.dart';
+import '../services/token_service.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -10,6 +11,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
+  final tokenService = TokenService();
   bool _obscurePassword = true;
   bool _isLoading = false;
 
@@ -49,7 +51,12 @@ class _LoginPageState extends State<LoginPage> {
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
 
-          if (data.containsKey("access")) {
+          if (data["access"] != null && data["refresh"] != null) {
+            // ✅ Save tokens
+            await tokenService.saveTokens(
+              access: data["access"],
+              refresh: data["refresh"],
+            );
             // Login successful
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
