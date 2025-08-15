@@ -54,7 +54,7 @@ class UserProfile {
       firstName: json['first_name'],
       lastName: json['last_name'],
       bio: json['bio'],
-      age: json['age'],
+      age: json['age'] != null ? int.tryParse(json['age'].toString()) : null,
       gender: json['gender'],
       phone: json['phone'],
       location: json['location'],

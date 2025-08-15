@@ -6,9 +6,12 @@ import 'package:geocoding/geocoding.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
-// ✅ Import API config and token service
+// ✅ Import API config and services
 import '../services/token_service.dart';
+import '../services/user_profile_service.dart'; // 🔹 CHANGE: Added for local profile storage
 import '../config/config.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'models/user_profile.dart';
 
 class ProfileScreen extends StatefulWidget {
   @override
@@ -18,6 +21,16 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
+
+  final GlobalKey<ScaffoldMessengerState> _scaffoldKey = GlobalKey<ScaffoldMessengerState>();
+
+  // 🔹 CHANGE: Profile service for local storage
+  final profileService = UserProfileService();
+
+  Future<bool> hasInternetConnection() async {
+    var connectivityResult = await Connectivity().checkConnectivity();
+    return connectivityResult != ConnectivityResult.none;
+  }
 
   // ✅ Updated controllers to match backend attributes
   Map<String, TextEditingController> controllers = {
@@ -36,11 +49,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _loadProfileData(); // ✅ Fetch profile data from backend on load
+    _loadProfileData();
   }
 
   Future<void> _loadProfileData() async {
     try {
+      final hasInternet = await hasInternetConnection();
+      final localProfile = await profileService.getProfile();
+
+      if (localProfile != null && !hasInternet) {
+        _populateControllers(localProfile.toJson());
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Showing saved profile (offline mode)")),
+        );
+        return; // skip API fetch if offline
+      }
+
+      if (!hasInternet) return; // nothing to fetch
+
       String? accessToken = await TokenService().getValidAccessToken();
       if (accessToken == null) return;
 
@@ -54,25 +80,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-
-        // ✅ Populate controllers with backend data
-        setState(() {
-          controllers['First Name']!.text = data['first_name'] ?? '';
-          controllers['Last Name']!.text = data['last_name'] ?? '';
-          controllers['Username']!.text = data['username'] ?? '';
-          controllers['Email']!.text = data['email'] ?? '';
-          controllers['Age']!.text = data['age']?.toString() ?? '';
-          controllers['Phone']!.text = data['phone'] ?? '';
-          controllers['Location']!.text = data['location'] ?? '';
-          controllers['Bio']!.text = data['bio'] ?? '';
-          gender = data['gender'] ?? 'Male';
-        });
-      } else {
-        print('Failed to load profile: ${response.body}');
+        _populateControllers(data);
+        await profileService.saveProfile(UserProfile.fromJson(data));
       }
     } catch (e) {
       print('Error fetching profile: $e');
     }
+  }
+
+
+  // 🔹 CHANGE: Helper method to populate fields
+  void _populateControllers(Map<String, dynamic> data) {
+    setState(() {
+      controllers['First Name']!.text = data['first_name'] ?? '';
+      controllers['Last Name']!.text = data['last_name'] ?? '';
+      controllers['Username']!.text = data['username'] ?? '';
+      controllers['Email']!.text = data['email'] ?? '';
+      controllers['Age']!.text = data['age']?.toString() ?? '';
+      controllers['Phone']!.text = data['phone'] ?? '';
+      controllers['Location']!.text = data['location'] ?? '';
+      controllers['Bio']!.text = data['bio'] ?? '';
+      gender = data['gender'] ?? 'Male';
+    });
   }
 
   Future<void> _pickImage() async {
@@ -230,6 +259,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _saveProfile() async {
+    print("Save button pressed");
     try {
       String? accessToken = await TokenService().getValidAccessToken();
       if (accessToken == null) return;
@@ -239,7 +269,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         "last_name": controllers['Last Name']!.text,
         "username": controllers['Username']!.text,
         "email": controllers['Email']!.text,
-        "age": controllers['Age']!.text,
+        "age": int.tryParse(controllers['Age']!.text) ?? 0,
         "phone": controllers['Phone']!.text,
         "location": controllers['Location']!.text,
         "bio": controllers['Bio']!.text,
@@ -254,27 +284,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
         },
         body: json.encode(body),
       );
-
-      if (response.statusCode == 200) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Profile saved successfully!'),
-            backgroundColor: Theme.of(context).primaryColor,
-          ),
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        // Get current Hive profile
+        final localProfile = await profileService.getProfile();
+        print(localProfile?.id);
+        // Merge updated fields with existing Hive data
+        final updatedProfile = UserProfile(
+          id: localProfile?.id ?? 0, // use existing id or fallback
+          username: controllers['Username']!.text,
+          email: controllers['Email']!.text,
+          firstName: controllers['First Name']!.text,
+          lastName: controllers['Last Name']!.text,
+          bio: controllers['Bio']!.text,
+          age: int.tryParse(controllers['Age']!.text),
+          gender: gender,
+          phone: controllers['Phone']!.text,
+          location: controllers['Location']!.text,
         );
+
+        // Save to Hive
+        await profileService.saveProfile(updatedProfile);
+
+
+        // ✅ Show SnackBar reliably
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Profile saved successfully!'),
+              backgroundColor: Theme.of(context).primaryColor,
+            ),
+          );
+        }
+
       } else {
         print('Failed to save profile: ${response.body}');
+        _scaffoldKey.currentState?.showSnackBar(
+          SnackBar(
+            content: Text('Failed to save profile!'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } catch (e) {
       print('Error saving profile: $e');
+      _scaffoldKey.currentState?.showSnackBar(
+        SnackBar(
+          content: Text('Error saving profile!'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
