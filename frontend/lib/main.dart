@@ -16,8 +16,21 @@ import 'report_screen.dart';
 import 'appointment_screen.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'models/user_profile.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
 
 Future<void> main() async {
+
+  WidgetsFlutterBinding.ensureInitialized();
+  Hive.initFlutter();
+
+  // Register adapter
+  Hive.registerAdapter(UserProfileAdapter());
+
+
+
   await dotenv.load(fileName: ".env");
   runApp(
     ChangeNotifierProvider(

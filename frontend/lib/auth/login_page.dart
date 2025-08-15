@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config/config.dart';
 import '../services/token_service.dart';
+import '../models/user_profile.dart';
+import '../services/user_profile_service.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -12,6 +14,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final tokenService = TokenService();
+  final profileService = UserProfileService();
   bool _obscurePassword = true;
   bool _isLoading = false;
 
@@ -57,6 +60,10 @@ class _LoginPageState extends State<LoginPage> {
               access: data["access"],
               refresh: data["refresh"],
             );
+
+            // Save user profile for offline use
+            final profile = UserProfile.fromJson(data['user']);
+            await profileService.saveProfile(profile);
             // Login successful
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -84,6 +91,7 @@ class _LoginPageState extends State<LoginPage> {
 
           } else {
             // Something went wrong
+            print(data["details"]);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -114,6 +122,7 @@ class _LoginPageState extends State<LoginPage> {
         }
       } catch (e) {
         // ✅ Added: Catch network/API errors
+        print(e);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
