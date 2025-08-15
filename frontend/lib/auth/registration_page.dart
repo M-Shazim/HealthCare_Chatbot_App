@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config/config.dart';
 
+import '../utils/snackbar_helper.dart';
+
 class RegistrationPage extends StatefulWidget {
   @override
   _RegistrationPageState createState() => _RegistrationPageState();
@@ -49,58 +51,77 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
         if (response.statusCode == 201 || response.statusCode == 200) {
           final data = jsonDecode(response.body);
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                data["message"] ?? "Registered Successfully!",
-                style: TextStyle(
-                  fontFamily: 'Glacial',
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: Color(0xFF00687A),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              duration: Duration(seconds: 3),
-              elevation: 8,
-            ),
+          showCustomSnackBar(
+            context,
+            data["message"] ?? "Registered Successfully!",
+            backgroundColor: const Color(0xFF00687A),
+            // isBold: true,
+            // fontSize: 15,
           );
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(
+          //     content: Text(
+          //       data["message"] ?? "Registered Successfully!",
+          //       style: TextStyle(
+          //         fontFamily: 'Glacial',
+          //         fontWeight: FontWeight.bold,
+          //         fontSize: 15,
+          //         color: Colors.white,
+          //       ),
+          //     ),
+          //     backgroundColor: Color(0xFF00687A),
+          //     behavior: SnackBarBehavior.floating,
+          //     shape: RoundedRectangleBorder(
+          //       borderRadius: BorderRadius.circular(12),
+          //     ),
+          //     margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          //     duration: Duration(seconds: 3),
+          //     elevation: 8,
+          //   ),
+          // );
 
           Navigator.pushReplacementNamed(context, '/login');
         } else {
           final data = jsonDecode(response.body);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                data["detail"] ?? "Registration failed",
-                style: TextStyle(
-                  fontFamily: 'Glacial',
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: Colors.red,
-            ),
+          showCustomSnackBar(
+            context,
+            data["detail"] ?? "Registration failed",
+            backgroundColor: Colors.red,
           );
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(
+          //     content: Text(
+          //       data["detail"] ?? "Registration failed",
+          //       style: TextStyle(
+          //         fontFamily: 'Glacial',
+          //         color: Colors.white,
+          //       ),
+          //     ),
+          //     backgroundColor: Colors.red,
+          //   ),
+          // );
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Connection error: $e",
-              style: TextStyle(
-                fontFamily: 'Glacial',
-                color: Colors.white,
-              ),
-            ),
-            backgroundColor: Colors.red,
-          ),
+        showCustomSnackBar(
+          context,
+          "Connection error: $e",
+          backgroundColor: Colors.red,
         );
+
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //     content: Text(
+        //       "Connection error: $e",
+        //       style: TextStyle(
+        //         fontFamily: 'Glacial',
+        //         color: Colors.white,
+        //       ),
+        //     ),
+        //     backgroundColor: Colors.red,
+        //   ),
+        // );
       } finally {
         setState(() => _isLoading = false);
       }

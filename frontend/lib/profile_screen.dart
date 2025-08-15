@@ -12,6 +12,7 @@ import '../services/user_profile_service.dart'; // 🔹 CHANGE: Added for local 
 import '../config/config.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'models/user_profile.dart';
+import '../utils/snackbar_helper.dart';
 
 class ProfileScreen extends StatefulWidget {
   @override
@@ -59,9 +60,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (localProfile != null && !hasInternet) {
         _populateControllers(localProfile.toJson());
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Showing saved profile (offline mode)")),
+        showCustomSnackBar(
+          context,
+          "Showing saved profile (offline mode)",
+          backgroundColor: const Color(0xFF00687A),
+
         );
+
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(content: Text("Showing saved profile (offline mode)")),
+        // );
         return; // skip API fetch if offline
       }
 
@@ -127,9 +135,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied ||
             permission == LocationPermission.deniedForever) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Location permission denied')),
+          showCustomSnackBar(
+            context,
+            "Location permission denied",
+            backgroundColor: Colors.red,
           );
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(content: Text('Location permission denied')),
+          // );
           return;
         }
       }
@@ -145,9 +159,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         '${place.locality}, ${place.country}';
       });
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to get location: $e')),
+      showCustomSnackBar(
+        context,
+        "Failed to get location: $e",
+        backgroundColor: Colors.red,
       );
+
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text('Failed to get location: $e')),
+      // );
     }
   }
 
@@ -308,31 +328,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         // ✅ Show SnackBar reliably
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Profile saved successfully!'),
-              backgroundColor: Theme.of(context).primaryColor,
-            ),
+          showCustomSnackBar(
+            context,
+            "Profile saved successfully!",
+            backgroundColor: const Color(0xFF00687A),
           );
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(
+          //     content: Text('Profile saved successfully!'),
+          //     backgroundColor: Theme.of(context).primaryColor,
+          //   ),
+          // );
         }
 
       } else {
         print('Failed to save profile: ${response.body}');
-        _scaffoldKey.currentState?.showSnackBar(
-          SnackBar(
-            content: Text('Failed to save profile!'),
-            backgroundColor: Colors.red,
-          ),
+        showCustomSnackBar(
+          context,
+          "Failed to save profile!",
+          backgroundColor: Colors.red,
         );
+
+        // _scaffoldKey.currentState?.showSnackBar(
+        //   SnackBar(
+        //     content: Text('Failed to save profile!'),
+        //     backgroundColor: Colors.red,
+        //   ),
+        // );
       }
     } catch (e) {
       print('Error saving profile: $e');
-      _scaffoldKey.currentState?.showSnackBar(
-        SnackBar(
-          content: Text('Error saving profile!'),
-          backgroundColor: Colors.red,
-        ),
+      showCustomSnackBar(
+        context,
+        "Error saving profile!",
+        backgroundColor: Colors.red,
       );
+      // _scaffoldKey.currentState?.showSnackBar(
+      //   SnackBar(
+      //     content: Text('Error saving profile!'),
+      //     backgroundColor: Colors.red,
+      //   ),
+      // );
     }
   }
 

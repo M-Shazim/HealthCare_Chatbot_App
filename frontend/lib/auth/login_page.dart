@@ -6,6 +6,8 @@ import '../services/token_service.dart';
 import '../models/user_profile.dart';
 import '../services/user_profile_service.dart';
 
+import '../utils/snackbar_helper.dart';
+
 class LoginPage extends StatefulWidget {
   @override
   _LoginPageState createState() => _LoginPageState();
@@ -65,76 +67,95 @@ class _LoginPageState extends State<LoginPage> {
             final profile = UserProfile.fromJson(data['user']);
             await profileService.saveProfile(profile);
             // Login successful
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '✔️ Login Successful',
-                  style: TextStyle(
-                    fontFamily: 'Glacial',
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: Colors.white,
-                  ),
-                ),
-                backgroundColor: Color(0xFF00687A),
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                duration: Duration(seconds: 3),
-                elevation: 8,
-              ),
-            );
+            showCustomSnackBar(context, '✔️ Login Successful');
+            // ScaffoldMessenger.of(context).showSnackBar(
+            //   SnackBar(
+            //     content: Text(
+            //       '✔️ Login Successful',
+            //       style: TextStyle(
+            //         fontFamily: 'Glacial',
+            //         fontWeight: FontWeight.bold,
+            //         fontSize: 15,
+            //         color: Colors.white,
+            //       ),
+            //     ),
+            //     backgroundColor: Color(0xFF00687A),
+            //     behavior: SnackBarBehavior.floating,
+            //     shape: RoundedRectangleBorder(
+            //       borderRadius: BorderRadius.circular(12),
+            //     ),
+            //     margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            //     duration: Duration(seconds: 3),
+            //     elevation: 8,
+            //   ),
+            // );
 
             Navigator.pushReplacementNamed(context, '/home');
 
           } else {
             // Something went wrong
-            print(data["details"]);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  data["detail"] ?? "Invalid credentials",
-                  style: TextStyle(
-                    fontFamily: 'Glacial',
-                    color: Colors.white,
-                  ),
-                ),
-                backgroundColor: Colors.red,
-              ),
+            // print(data["details"]);
+            showCustomSnackBar(
+              context,
+              data["detail"] ?? "Invalid credentials",
+              backgroundColor: Colors.red,
             );
+
+            // ScaffoldMessenger.of(context).showSnackBar(
+            //   SnackBar(
+            //     content: Text(
+            //       data["detail"] ?? "Invalid credentials",
+            //       style: TextStyle(
+            //         fontFamily: 'Glacial',
+            //         color: Colors.white,
+            //       ),
+            //     ),
+            //     backgroundColor: Colors.red,
+            //   ),
+            // );
           }
 
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                "Error: ${response.statusCode}",
-                style: TextStyle(
-                  fontFamily: 'Glacial',
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: Colors.red,
-            ),
+          showCustomSnackBar(
+            context,
+            "Error: ${response.statusCode}, Invalid credentials",
+            backgroundColor: Colors.red,
           );
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(
+          //     content: Text(
+          //       "Error: ${response.statusCode}",
+          //       style: TextStyle(
+          //         fontFamily: 'Glacial',
+          //         color: Colors.white,
+          //       ),
+          //     ),
+          //     backgroundColor: Colors.red,
+          //   ),
+          // );
         }
       } catch (e) {
         // ✅ Added: Catch network/API errors
         print(e);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              "Connection error: $e",
-              style: TextStyle(
-                fontFamily: 'Glacial',
-                color: Colors.white,
-              ),
-            ),
-            backgroundColor: Colors.red,
-          ),
+        showCustomSnackBar(
+          context,
+          "Connection error: $e",
+          backgroundColor: Colors.red,
         );
+
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //     content: Text(
+        //       "Connection error: $e",
+        //       style: TextStyle(
+        //         fontFamily: 'Glacial',
+        //         color: Colors.white,
+        //       ),
+        //     ),
+        //     backgroundColor: Colors.red,
+        //   ),
+        // );
       } finally {
         setState(() => _isLoading = false); // ✅ Added: Stop loading
       }
