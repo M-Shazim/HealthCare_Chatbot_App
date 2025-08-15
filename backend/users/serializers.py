@@ -65,9 +65,13 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         # Generate tokens using parent method
         refresh = self.get_token(user)
 
+        user_data = CustomUserSerializer(user).data
+        user_data.pop('password', None)
+
         return {
             'refresh': str(refresh),
             'access': str(refresh.access_token),
+            'user': user_data,
         }
 
 

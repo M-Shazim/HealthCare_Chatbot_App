@@ -10,6 +10,10 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
+from .serializers import PasswordResetRequestSerializer, PasswordResetConfirmSerializer
+
 # Register endpoint (open to everyone)
 class RegisterUserView(generics.CreateAPIView):
     queryset = CustomUser.objects.all()
@@ -28,7 +32,6 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = CustomUserSerializer
     permission_classes = [permissions.IsAuthenticated]
     lookup_field = "pk"
-
 
 
 class MyTokenObtainPairView(TokenObtainPairView):
@@ -62,10 +65,6 @@ class MyProfileView(generics.RetrieveUpdateAPIView):
     def get_object(self):
         return self.request.user
     
-
-from rest_framework import generics, permissions, status
-from rest_framework.response import Response
-from .serializers import PasswordResetRequestSerializer, PasswordResetConfirmSerializer
 
 
 class PasswordResetRequestView(generics.GenericAPIView):
