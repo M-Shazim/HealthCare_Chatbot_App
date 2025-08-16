@@ -13,4 +13,14 @@ class ApiConfig {
   static String get passwordResetRequest => "$baseUrl/api/users/password-reset-request/";
   static String passwordResetConfirm(String uid, String token) =>
       "$baseUrl/api/users/password-reset-confirm/$uid/$token/";
+
+
+  // ✅ New Endpoints for Chatbot Interactions
+  static String get chat => "$baseUrl/api/interactions/chat/";
+  static String get interactionHistory => "$baseUrl/api/interactions/history/";
+  static String interactionDetail(int id) => "$baseUrl/api/interactions/history/$id/";
+
+  // ✅ New Endpoints for Reminders
+  static String get reminderUrl => "$baseUrl/api/reminders/";
+  static String reminderDetailUrl(int id) => "$baseUrl/api/reminders/$id/";
 }

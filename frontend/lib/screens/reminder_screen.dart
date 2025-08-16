@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class ReminderScreen extends StatefulWidget {
+import '../models/reminder_model.dart';
+import '../providers/reminder_provider.dart'; // We'll create this in a moment
+import '../services/reminder_service.dart'; // Already created
+
+// 🎯 Changed to ConsumerWidget for Riverpod integration
+class ReminderScreen extends ConsumerStatefulWidget {
+  const ReminderScreen({super.key});
+
   @override
-  _ReminderScreenState createState() => _ReminderScreenState();
+  ConsumerState<ReminderScreen> createState() => _ReminderScreenState();
 }
 
-class _ReminderScreenState extends State<ReminderScreen> {
+class _ReminderScreenState extends ConsumerState<ReminderScreen> {
   final TextEditingController _medicineController = TextEditingController();
+  final TextEditingController _dosageController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
   TimeOfDay? _selectedTime;
-  String _selectedRepeat = 'Once';
-  List<Map<String, dynamic>> _reminders = [];
+  String _selectedRepeat = 'Daily'; // Match with backend model's default
+
+  // 🔹 State for the form (Add/Edit)
+  int? _editingReminderId;
 
   String _formatTime(TimeOfDay time) {
     final now = DateTime.now();
@@ -21,7 +33,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
   void _pickTime(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: _selectedTime ?? TimeOfDay.now(),
     );
     if (picked != null) {
       setState(() {
@@ -30,46 +42,76 @@ class _ReminderScreenState extends State<ReminderScreen> {
     }
   }
 
-  void _addReminder() {
+  // ✅ New method to handle saving reminders to the backend
+  Future<void> _saveReminder() async {
     if (_medicineController.text.isNotEmpty && _selectedTime != null) {
-      setState(() {
-        _reminders.add({
-          'medicine': _medicineController.text,
-          'time': '${_selectedTime!.hour}:${_selectedTime!.minute}',
-          'repeat': _selectedRepeat,
-        });
-        _medicineController.clear();
-        _selectedTime = null;
-        _selectedRepeat = 'Once';
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Reminder Added")),
+      final newReminder = Reminder(
+        id: 0, // ID is assigned by the backend
+        medicationName: _medicineController.text,
+        dosage: _dosageController.text,
+        reminderTime: '${_selectedTime!.hour}:${_selectedTime!.minute}:00', // Format for Django's TimeField
+        frequency: _selectedRepeat,
+        isActive: true,
+        notes: _notesController.text,
       );
+
+      final service = ReminderService();
+      try {
+        if (_editingReminderId != null) {
+          await service.updateReminder(_editingReminderId!, newReminder);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Reminder Updated")));
+        } else {
+          await service.createReminder(newReminder);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Reminder Added")));
+        }
+
+        // 🚀 Invalidate the provider to fetch the latest data
+        ref.invalidate(reminderProvider);
+
+        // Clear the form
+        _clearForm();
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to save reminder: $e")));
+      }
     }
   }
 
-  void _editReminder(int index) {
-    final reminder = _reminders[index];
-    final parts = reminder['time'].split(':');
+  // ✅ New method to delete a reminder from the backend
+  Future<void> _deleteReminder(int id) async {
+    final service = ReminderService();
+    try {
+      await service.deleteReminder(id);
+      // 🚀 Invalidate the provider to fetch the latest data
+      ref.invalidate(reminderProvider);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Reminder Deleted")));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to delete reminder: $e")));
+    }
+  }
+
+  // ✅ Method to populate the form for editing
+  void _startEditing(Reminder reminder) {
     setState(() {
-      _medicineController.text = reminder['medicine'];
-      _selectedTime = TimeOfDay(
-        hour: int.parse(parts[0]),
-        minute: int.parse(parts[1]),
-      );
-      _selectedRepeat = reminder['repeat'];
-      _reminders.removeAt(index);
+      _editingReminderId = reminder.id;
+      _medicineController.text = reminder.medicationName;
+      _dosageController.text = reminder.dosage;
+      _notesController.text = reminder.notes;
+      final timeParts = reminder.reminderTime.split(':');
+      _selectedTime = TimeOfDay(hour: int.parse(timeParts[0]), minute: int.parse(timeParts[1]));
+      _selectedRepeat = reminder.frequency;
     });
   }
 
-  void _deleteReminder(int index) {
+  // ✅ New helper method to clear the form
+  void _clearForm() {
     setState(() {
-      _reminders.removeAt(index);
+      _editingReminderId = null;
+      _medicineController.clear();
+      _dosageController.clear();
+      _notesController.clear();
+      _selectedTime = null;
+      _selectedRepeat = 'Daily';
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Reminder Deleted")),
-    );
   }
 
   @override
@@ -77,14 +119,19 @@ class _ReminderScreenState extends State<ReminderScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    // ✅ Watch the Riverpod provider to get the reminders
+    final remindersAsync = ref.watch(reminderProvider);
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('Medicine Reminders',
+        title: Text(
+          'Medicine Reminders',
           style: TextStyle(
             fontFamily: 'Glacial',
             color: Colors.white,
-          ),),
+          ),
+        ),
         backgroundColor: theme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 2,
@@ -108,6 +155,30 @@ class _ReminderScreenState extends State<ReminderScreen> {
                       decoration: InputDecoration(
                         labelText: 'Medicine Name',
                         prefixIcon: Icon(Icons.medication_outlined, color: theme.iconTheme.color),
+                        labelStyle: TextStyle(color: theme.textTheme.bodySmall?.color),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: theme.dividerColor),
+                        ),
+                      ),
+                    ),
+                    TextField(
+                      controller: _dosageController,
+                      style: TextStyle(color: theme.textTheme.bodyLarge?.color),
+                      decoration: InputDecoration(
+                        labelText: 'Dosage (e.g., 5mg)',
+                        prefixIcon: Icon(Icons.medication_outlined, color: theme.iconTheme.color),
+                        labelStyle: TextStyle(color: theme.textTheme.bodySmall?.color),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: theme.dividerColor),
+                        ),
+                      ),
+                    ),
+                    TextField(
+                      controller: _notesController,
+                      style: TextStyle(color: theme.textTheme.bodyLarge?.color),
+                      decoration: InputDecoration(
+                        labelText: 'Notes',
+                        prefixIcon: Icon(Icons.notes, color: theme.iconTheme.color),
                         labelStyle: TextStyle(color: theme.textTheme.bodySmall?.color),
                         enabledBorder: UnderlineInputBorder(
                           borderSide: BorderSide(color: theme.dividerColor),
@@ -142,16 +213,16 @@ class _ReminderScreenState extends State<ReminderScreen> {
                     SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       value: _selectedRepeat,
-                      items: ['Once', 'Daily', 'Weekly']
+                      items: ['Daily', 'Weekly', 'Once']
                           .map((value) => DropdownMenuItem(
-                        child: Text(value),
                         value: value,
+                        child: Text(value),
                       ))
                           .toList(),
                       onChanged: (val) => setState(() => _selectedRepeat = val!),
                       dropdownColor: theme.cardColor,
                       decoration: InputDecoration(
-                        labelText: 'Repeat',
+                        labelText: 'Frequency',
                         labelStyle: TextStyle(color: theme.textTheme.bodySmall?.color),
                         prefixIcon: Icon(Icons.repeat, color: theme.iconTheme.color),
                         enabledBorder: UnderlineInputBorder(
@@ -161,9 +232,9 @@ class _ReminderScreenState extends State<ReminderScreen> {
                     ),
                     SizedBox(height: 10),
                     ElevatedButton.icon(
-                      onPressed: _addReminder,
-                      icon: Icon(Icons.alarm_add),
-                      label: Text('Save Reminder'),
+                      onPressed: _saveReminder,
+                      icon: Icon(_editingReminderId == null ? Icons.alarm_add : Icons.save),
+                      label: Text(_editingReminderId == null ? 'Save Reminder' : 'Update Reminder'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: theme.colorScheme.primary,
                         foregroundColor: Colors.white,
@@ -178,56 +249,63 @@ class _ReminderScreenState extends State<ReminderScreen> {
 
             // 🔰 Reminders List
             Expanded(
-              child: _reminders.isEmpty
-                  ? Center(
-                child: Text(
-                  'No reminders set yet.',
-                  style: TextStyle(color: theme.textTheme.bodyMedium?.color),
-                ),
-              )
-                  : ListView.builder(
-                itemCount: _reminders.length,
-                itemBuilder: (context, index) {
-                  final r = _reminders[index];
-                  final timeParts = r['time'].split(':');
-                  final formattedTime = _formatTime(
-                    TimeOfDay(
-                      hour: int.parse(timeParts[0]),
-                      minute: int.parse(timeParts[1]),
-                    ),
-                  );
-                  return Card(
-                    elevation: 4,
-                    color: theme.cardColor,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                    child: ListTile(
-                      leading: Icon(Icons.notifications_active,
-                          color: theme.colorScheme.primary),
-                      title: Text(
-                        r['medicine'],
-                        style: TextStyle(color: theme.textTheme.bodyLarge?.color),
-                      ),
-                      subtitle: Text(
-                        'Time: $formattedTime | Repeat: ${r['repeat']}',
+              child: remindersAsync.when(
+                data: (reminders) {
+                  if (reminders.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'No reminders set yet.',
                         style: TextStyle(color: theme.textTheme.bodyMedium?.color),
                       ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.edit, color: Colors.orange),
-                            onPressed: () => _editReminder(index),
+                    );
+                  }
+                  return ListView.builder(
+                    itemCount: reminders.length,
+                    itemBuilder: (context, index) {
+                      final r = reminders[index];
+                      final timeParts = r.reminderTime.split(':');
+                      final formattedTime = _formatTime(
+                        TimeOfDay(
+                          hour: int.parse(timeParts[0]),
+                          minute: int.parse(timeParts[1]),
+                        ),
+                      );
+                      return Card(
+                        elevation: 4,
+                        color: theme.cardColor,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                        child: ListTile(
+                          leading: Icon(Icons.notifications_active,
+                              color: theme.colorScheme.primary),
+                          title: Text(
+                            r.medicationName,
+                            style: TextStyle(color: theme.textTheme.bodyLarge?.color),
                           ),
-                          IconButton(
-                            icon: Icon(Icons.delete, color: Colors.red),
-                            onPressed: () => _deleteReminder(index),
+                          subtitle: Text(
+                            'Time: $formattedTime | Repeat: ${r.frequency}',
+                            style: TextStyle(color: theme.textTheme.bodyMedium?.color),
                           ),
-                        ],
-                      ),
-                    ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: Icon(Icons.edit, color: Colors.orange),
+                                onPressed: () => _startEditing(r),
+                              ),
+                              IconButton(
+                                icon: Icon(Icons.delete, color: Colors.red),
+                                onPressed: () => _deleteReminder(r.id),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) => Center(child: Text('Error: $error')),
               ),
             ),
           ],
