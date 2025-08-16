@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'interactions',  # Custom interactions app for AI chat storage and processing
     "corsheaders",
     'rest_framework_simplejwt.token_blacklist',
+    'reminders'
 ]
 
 SIMPLE_JWT = {
