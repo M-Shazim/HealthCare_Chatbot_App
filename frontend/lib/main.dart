@@ -3,14 +3,14 @@ import 'package:provider/provider.dart';
 import 'theme_provider.dart'; //
 import 'auth/registration_page.dart';
 import 'auth/login_page.dart';
-import 'splash_screen.dart';
+import 'screens/splash_screen.dart';
 import 'welcome_screen.dart';
-import 'home_screen.dart';
-import 'profile_screen.dart';
-import 'chatbot_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/chatbot_screen.dart';
 import 'settings_screen.dart';
 import 'history_screen.dart';
-import 'reminder_screen.dart';
+import 'screens/reminder_screen.dart';
 import 'suggested_medication_screen.dart';
 import 'report_screen.dart';
 import 'appointment_screen.dart';
@@ -19,36 +19,33 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'models/user_profile.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import '../providers/user_profile_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' as riverpod;
 
 
 Future<void> main() async {
-
   WidgetsFlutterBinding.ensureInitialized();
-  Hive.initFlutter();
-
-  // Register adapter
+  await Hive.initFlutter();
   Hive.registerAdapter(UserProfileAdapter());
-
-
-
   await dotenv.load(fileName: ".env");
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    riverpod.ProviderScope( // only Riverpod
       child: HealthcareChatbotApp(),
     ),
   );
 }
 
-class HealthcareChatbotApp extends StatelessWidget {
+
+class HealthcareChatbotApp extends riverpod.ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
+  Widget build(BuildContext context, riverpod.WidgetRef ref) {
+    final theme = ref.watch(themeProvider);
 
     return MaterialApp(
       title: 'Healthcare Chatbot',
       debugShowCheckedModeBanner: false,
-      themeMode: themeProvider.currentTheme, // ✅ dynamic switching
+      themeMode: theme.currentTheme, // ✅ dynamic switching
       theme: ThemeData(
         scaffoldBackgroundColor: Color(0xFFB4DBDC),
         primaryColor: Color(0xFF00687A),

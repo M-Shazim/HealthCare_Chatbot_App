@@ -68,28 +68,6 @@ class _LoginPageState extends State<LoginPage> {
             await profileService.saveProfile(profile);
             // Login successful
             showCustomSnackBar(context, '✔️ Login Successful');
-            // ScaffoldMessenger.of(context).showSnackBar(
-            //   SnackBar(
-            //     content: Text(
-            //       '✔️ Login Successful',
-            //       style: TextStyle(
-            //         fontFamily: 'Glacial',
-            //         fontWeight: FontWeight.bold,
-            //         fontSize: 15,
-            //         color: Colors.white,
-            //       ),
-            //     ),
-            //     backgroundColor: Color(0xFF00687A),
-            //     behavior: SnackBarBehavior.floating,
-            //     shape: RoundedRectangleBorder(
-            //       borderRadius: BorderRadius.circular(12),
-            //     ),
-            //     margin: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            //     duration: Duration(seconds: 3),
-            //     elevation: 8,
-            //   ),
-            // );
-
             Navigator.pushReplacementNamed(context, '/home');
 
           } else {
@@ -101,18 +79,6 @@ class _LoginPageState extends State<LoginPage> {
               backgroundColor: Colors.red,
             );
 
-            // ScaffoldMessenger.of(context).showSnackBar(
-            //   SnackBar(
-            //     content: Text(
-            //       data["detail"] ?? "Invalid credentials",
-            //       style: TextStyle(
-            //         fontFamily: 'Glacial',
-            //         color: Colors.white,
-            //       ),
-            //     ),
-            //     backgroundColor: Colors.red,
-            //   ),
-            // );
           }
 
         } else {
@@ -122,18 +88,6 @@ class _LoginPageState extends State<LoginPage> {
             backgroundColor: Colors.red,
           );
 
-          // ScaffoldMessenger.of(context).showSnackBar(
-          //   SnackBar(
-          //     content: Text(
-          //       "Error: ${response.statusCode}",
-          //       style: TextStyle(
-          //         fontFamily: 'Glacial',
-          //         color: Colors.white,
-          //       ),
-          //     ),
-          //     backgroundColor: Colors.red,
-          //   ),
-          // );
         }
       } catch (e) {
         // ✅ Added: Catch network/API errors
@@ -144,18 +98,6 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Colors.red,
         );
 
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //     content: Text(
-        //       "Connection error: $e",
-        //       style: TextStyle(
-        //         fontFamily: 'Glacial',
-        //         color: Colors.white,
-        //       ),
-        //     ),
-        //     backgroundColor: Colors.red,
-        //   ),
-        // );
       } finally {
         setState(() => _isLoading = false); // ✅ Added: Stop loading
       }
