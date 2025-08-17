@@ -18,6 +18,9 @@ urlpatterns = [
     path('password-reset-confirm/<uidb64>/<token>/', PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
 
     path('logout/', LogoutView.as_view(), name='logout'),
+
+    path('update-fcm-token/', UpdateFcmTokenView.as_view(), name='update-fcm-token'),
+
 ]
 
 

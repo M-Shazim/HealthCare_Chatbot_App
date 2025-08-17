@@ -126,3 +126,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         user = self.validated_data['user']
         user.set_password(self.validated_data['new_password'])
         user.save()
+
+
+class FcmTokenSerializer(serializers.Serializer):
+    fcm_token = serializers.CharField(max_length=255)

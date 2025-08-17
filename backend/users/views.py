@@ -12,7 +12,7 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
-from .serializers import PasswordResetRequestSerializer, PasswordResetConfirmSerializer
+from .serializers import PasswordResetRequestSerializer, PasswordResetConfirmSerializer, FcmTokenSerializer
 
 # Register endpoint (open to everyone)
 class RegisterUserView(generics.CreateAPIView):
@@ -122,3 +122,18 @@ class LogoutView(APIView):
         except TokenError:
             return Response({"error": "Invalid or expired token"}, status=status.HTTP_400_BAD_REQUEST)
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
+
+class UpdateFcmTokenView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def put(self, request):
+        serializer = FcmTokenSerializer(data=request.data)
+        if serializer.is_valid():
+            fcm_token = serializer.validated_data['fcm_token']
+            request.user.fcm_token = fcm_token
+            request.user.save()
+            return Response({'message': 'FCM token updated successfully'}, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
