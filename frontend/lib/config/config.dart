@@ -23,4 +23,6 @@ class ApiConfig {
   // ✅ New Endpoints for Reminders
   static String get reminderUrl => "$baseUrl/api/reminders/";
   static String reminderDetailUrl(int id) => "$baseUrl/api/reminders/$id/";
+
+  static String get updateFcmToken => "$baseUrl/api/users/update-fcm-token/";
 }

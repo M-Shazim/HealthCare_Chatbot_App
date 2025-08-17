@@ -8,6 +8,9 @@ import '../services/user_profile_service.dart';
 
 import '../utils/snackbar_helper.dart';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
+import '../services/firebase_messaging_service.dart';
+
 class LoginPage extends StatefulWidget {
   @override
   _LoginPageState createState() => _LoginPageState();
@@ -62,6 +65,9 @@ class _LoginPageState extends State<LoginPage> {
               access: data["access"],
               refresh: data["refresh"],
             );
+
+            final firebaseService = FirebaseMessagingService();
+            await firebaseService.initNotifications();
 
             // Save user profile for offline use
             final profile = UserProfile.fromJson(data['user']);
