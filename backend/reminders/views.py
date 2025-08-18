@@ -62,14 +62,45 @@ class ReminderListCreateView(generics.ListCreateAPIView):
             reminder.task = task
             reminder.save()
 
+# ✅ This is the updated view
 class ReminderDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ReminderSerializer
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
         return Reminder.objects.filter(user=self.request.user)
-
-    def perform_destroy(self, instance):
-        if instance.task:
-            instance.task.delete()
-        instance.delete()
+        
+    def perform_update(self, serializer):
+        # Save the updated reminder instance first
+        updated_reminder = serializer.save()
+        
+        # Get the associated periodic task
+        task = updated_reminder.task
+        
+        # Check if a task exists and the frequency is not 'Once'
+        if task and updated_reminder.frequency != 'Once':
+            # Get or create the new schedule based on updated fields
+            new_schedule = get_or_create_schedule(
+                updated_reminder.frequency,
+                str(updated_reminder.reminder_time),
+                updated_reminder.interval_minutes
+            )
+            
+            if new_schedule:
+                # Update the task's schedule and other fields
+                if updated_reminder.frequency == 'Custom':
+                    task.crontab = None
+                    task.interval = new_schedule
+                else: # Daily, Weekly, etc.
+                    task.interval = None
+                    task.crontab = new_schedule
+                
+                # Update the task's name and arguments
+                task.name = f"Reminder for {updated_reminder.medication_name} (ID: {updated_reminder.id})"
+                task.args = json.dumps([updated_reminder.id])
+                task.save()
+        
+        elif task and updated_reminder.frequency == 'Once':
+            # If the frequency is updated to 'Once', disable the task
+            task.enabled = False
+            task.save()
