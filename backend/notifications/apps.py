@@ -8,3 +8,4 @@ class NotificationsConfig(AppConfig):
     def ready(self):
         # ✅ Import the signals here to ensure they are registered
         import notifications.signals
+        import notifications.tasks

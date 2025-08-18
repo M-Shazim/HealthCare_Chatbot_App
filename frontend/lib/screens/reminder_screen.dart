@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../models/reminder_model.dart';
-import '../providers/reminder_provider.dart'; // We'll create this in a moment
-import '../services/reminder_service.dart'; // Already created
+import '../providers/reminder_provider.dart';
+import '../services/reminder_service.dart';
 
-// 🎯 Changed to ConsumerWidget for Riverpod integration
 class ReminderScreen extends ConsumerStatefulWidget {
   const ReminderScreen({super.key});
 
@@ -19,10 +18,9 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
   final TextEditingController _dosageController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
   TimeOfDay? _selectedTime;
-  String _selectedRepeat = 'Daily'; // Match with backend model's default
-
-  // 🔹 State for the form (Add/Edit)
+  String _selectedRepeat = 'Daily';
   int? _editingReminderId;
+  int? _customIntervalMinutes;
 
   String _formatTime(TimeOfDay time) {
     final now = DateTime.now();
@@ -42,17 +40,25 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     }
   }
 
-  // ✅ New method to handle saving reminders to the backend
   Future<void> _saveReminder() async {
-    if (_medicineController.text.isNotEmpty && _selectedTime != null) {
+    final bool isCustom = _selectedRepeat == 'Custom';
+    final bool hasTime = !isCustom && _selectedTime != null;
+    final bool hasInterval = isCustom && _customIntervalMinutes != null;
+
+    if (_medicineController.text.isNotEmpty && (hasTime || hasInterval)) {
+      String reminderTimeToSend = isCustom
+          ? '00:00:00'
+          : '${_selectedTime!.hour}:${_selectedTime!.minute}:00';
+
       final newReminder = Reminder(
-        id: 0, // ID is assigned by the backend
+        id: _editingReminderId ?? 0,
         medicationName: _medicineController.text,
         dosage: _dosageController.text,
-        reminderTime: '${_selectedTime!.hour}:${_selectedTime!.minute}:00', // Format for Django's TimeField
+        reminderTime: reminderTimeToSend,
         frequency: _selectedRepeat,
         isActive: true,
         notes: _notesController.text,
+        intervalMinutes: isCustom ? _customIntervalMinutes : null,
       );
 
       final service = ReminderService();
@@ -65,23 +71,22 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Reminder Added")));
         }
 
-        // 🚀 Invalidate the provider to fetch the latest data
         ref.invalidate(reminderProvider);
-
-        // Clear the form
         _clearForm();
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to save reminder: $e")));
       }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please fill out all required fields."))
+      );
     }
   }
 
-  // ✅ New method to delete a reminder from the backend
   Future<void> _deleteReminder(int id) async {
     final service = ReminderService();
     try {
       await service.deleteReminder(id);
-      // 🚀 Invalidate the provider to fetch the latest data
       ref.invalidate(reminderProvider);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Reminder Deleted")));
     } catch (e) {
@@ -89,20 +94,22 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
     }
   }
 
-  // ✅ Method to populate the form for editing
   void _startEditing(Reminder reminder) {
     setState(() {
       _editingReminderId = reminder.id;
       _medicineController.text = reminder.medicationName;
       _dosageController.text = reminder.dosage;
       _notesController.text = reminder.notes;
-      final timeParts = reminder.reminderTime.split(':');
-      _selectedTime = TimeOfDay(hour: int.parse(timeParts[0]), minute: int.parse(timeParts[1]));
       _selectedRepeat = reminder.frequency;
+      if (reminder.frequency == 'Custom') {
+        _customIntervalMinutes = reminder.intervalMinutes;
+      } else {
+        final timeParts = reminder.reminderTime.split(':');
+        _selectedTime = TimeOfDay(hour: int.parse(timeParts[0]), minute: int.parse(timeParts[1]));
+      }
     });
   }
 
-  // ✅ New helper method to clear the form
   void _clearForm() {
     setState(() {
       _editingReminderId = null;
@@ -111,15 +118,13 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
       _notesController.clear();
       _selectedTime = null;
       _selectedRepeat = 'Daily';
+      _customIntervalMinutes = null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    // ✅ Watch the Riverpod provider to get the reminders
     final remindersAsync = ref.watch(reminderProvider);
 
     return Scaffold(
@@ -140,7 +145,6 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // 🔰 Reminder Form
             Card(
               elevation: 6,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -186,34 +190,36 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                       ),
                     ),
                     SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _selectedTime == null
-                                ? 'No time selected'
-                                : 'Time: ${_formatTime(_selectedTime!)}',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: theme.textTheme.bodyMedium?.color,
+                    // ✅ Conditional rendering for the time picker
+                    if (_selectedRepeat != 'Custom')
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _selectedTime == null
+                                  ? 'No time selected'
+                                  : 'Time: ${_formatTime(_selectedTime!)}',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: theme.textTheme.bodyMedium?.color,
+                              ),
                             ),
                           ),
-                        ),
-                        ElevatedButton.icon(
-                          icon: Icon(Icons.access_time),
-                          label: Text('Pick Time'),
-                          onPressed: () => _pickTime(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.colorScheme.primary,
-                            foregroundColor: Colors.white,
+                          ElevatedButton.icon(
+                            icon: Icon(Icons.access_time),
+                            label: Text('Pick Time'),
+                            onPressed: () => _pickTime(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: theme.colorScheme.primary,
+                              foregroundColor: Colors.white,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       value: _selectedRepeat,
-                      items: ['Daily', 'Weekly', 'Once']
+                      items: ['Daily', 'Weekly', 'Once', 'Custom']
                           .map((value) => DropdownMenuItem(
                         value: value,
                         child: Text(value),
@@ -230,6 +236,25 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                         ),
                       ),
                     ),
+                    // ✅ Conditional rendering for the custom interval field
+                    if (_selectedRepeat == 'Custom')
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10.0),
+                        child: TextField(
+                          keyboardType: TextInputType.number,
+                          onChanged: (value) {
+                            setState(() {
+                              _customIntervalMinutes = int.tryParse(value);
+                            });
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Interval in minutes',
+                            hintText: 'e.g., 30 for every 30 minutes',
+                            prefixIcon: Icon(Icons.timer_outlined),
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
                     SizedBox(height: 10),
                     ElevatedButton.icon(
                       onPressed: _saveReminder,
@@ -246,8 +271,6 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
               ),
             ),
             SizedBox(height: 20),
-
-            // 🔰 Reminders List
             Expanded(
               child: remindersAsync.when(
                 data: (reminders) {
@@ -263,13 +286,21 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                     itemCount: reminders.length,
                     itemBuilder: (context, index) {
                       final r = reminders[index];
-                      final timeParts = r.reminderTime.split(':');
-                      final formattedTime = _formatTime(
-                        TimeOfDay(
-                          hour: int.parse(timeParts[0]),
-                          minute: int.parse(timeParts[1]),
-                        ),
-                      );
+                      // Format the display text based on the frequency
+                      String subtitleText;
+                      if (r.frequency == 'Custom') {
+                        subtitleText = 'Repeat: Every ${r.intervalMinutes} minutes';
+                      } else {
+                        final timeParts = r.reminderTime.split(':');
+                        final formattedTime = _formatTime(
+                          TimeOfDay(
+                            hour: int.parse(timeParts[0]),
+                            minute: int.parse(timeParts[1]),
+                          ),
+                        );
+                        subtitleText = 'Time: $formattedTime | Repeat: ${r.frequency}';
+                      }
+
                       return Card(
                         elevation: 4,
                         color: theme.cardColor,
@@ -283,7 +314,7 @@ class _ReminderScreenState extends ConsumerState<ReminderScreen> {
                             style: TextStyle(color: theme.textTheme.bodyLarge?.color),
                           ),
                           subtitle: Text(
-                            'Time: $formattedTime | Repeat: ${r.frequency}',
+                            subtitleText,
                             style: TextStyle(color: theme.textTheme.bodyMedium?.color),
                           ),
                           trailing: Row(

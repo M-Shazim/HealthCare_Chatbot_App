@@ -6,6 +6,7 @@ class Reminder {
   final String frequency;
   final bool isActive;
   final String notes;
+  final int? intervalMinutes;
 
   Reminder({
     required this.id,
@@ -15,6 +16,7 @@ class Reminder {
     required this.frequency,
     required this.isActive,
     required this.notes,
+    this.intervalMinutes,
   });
 
   factory Reminder.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class Reminder {
       frequency: json['frequency'] ?? 'Daily',
       isActive: json['is_active'],
       notes: json['notes'] ?? '',
+      intervalMinutes: json['interval_minutes'],
     );
   }
 
@@ -37,6 +40,7 @@ class Reminder {
       'frequency': frequency,
       'is_active': isActive,
       'notes': notes,
+      'interval_minutes': intervalMinutes,
     };
   }
 }
