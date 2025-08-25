@@ -31,4 +31,6 @@ class ApiConfig {
   static String get doctorSearch => "$baseUrl/api/doctors/";
 
   static String searchHistory = "$baseUrl/api/users/search-history/";
+
+  static String reportGeneration = '$baseUrl/api/reports/generate/';
 }

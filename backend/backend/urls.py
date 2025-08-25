@@ -7,4 +7,7 @@ urlpatterns = [
     path('api/interactions/', include('interactions.urls')), 
     path('api/reminders/', include('reminders.urls')), # ✅ Add this line
     path('api/doctors/', include('doctor_finder.urls')),
+    path('api/reports/', include('reports.urls')),
+
+
 ]

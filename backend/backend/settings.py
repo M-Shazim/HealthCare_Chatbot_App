@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'reminders',
     'notifications',
     'django_celery_beat',
+    'reports',
 ]
 
 SIMPLE_JWT = {

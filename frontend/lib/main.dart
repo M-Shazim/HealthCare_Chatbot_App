@@ -13,7 +13,7 @@ import 'settings_screen.dart';
 import 'history_screen.dart';
 import 'screens/reminder_screen.dart';
 import 'suggested_medication_screen.dart';
-import 'report_screen.dart';
+import 'screens/report_screen.dart';
 import 'screens/appointment_screen.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -28,6 +28,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
+
+import 'package:flutter_downloader/flutter_downloader.dart';
 
 // Create a FlutterLocalNotificationsPlugin instance
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -45,6 +47,13 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   print("Handling a background message: ${message.messageId}");
+}
+
+// ✅ Add the download callback function
+@pragma('vm:entry-point')
+void downloadCallback(String id, int status, int progress) {
+  // This is where you can add logic to update UI if needed.
+  // For now, it will simply handle the background download and notification.
 }
 
 
@@ -65,7 +74,12 @@ Future<void> main() async {
       .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
 
-
+  // ✅ Initialize flutter_downloader and register the download callback
+  await FlutterDownloader.initialize(
+    debug: true,
+    ignoreSsl: true,
+  );
+  FlutterDownloader.registerCallback(downloadCallback);
 
   // ✅ Listen for foreground messages and show a local notification
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
