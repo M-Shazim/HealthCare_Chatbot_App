@@ -8,12 +8,13 @@ import 'welcome_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/chatbot_screen.dart';
+// import 'screens/web_view_screen.dart';
 import 'settings_screen.dart';
 import 'history_screen.dart';
 import 'screens/reminder_screen.dart';
 import 'suggested_medication_screen.dart';
 import 'report_screen.dart';
-import 'appointment_screen.dart';
+import 'screens/appointment_screen.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'models/user_profile.dart';
@@ -170,6 +171,7 @@ class HealthcareChatbotApp extends riverpod.ConsumerWidget {
         '/Suggested_Medication': (context) => SuggestedMedicationScreen(),
         '/Report_generation': (context) => ReportScreen(),
         '/Appointments': (context) => AppointmentScreen(),
+        // '/webview': (context) => const WebViewScreen(url: 'https://google.com'),
       },
     );
   }

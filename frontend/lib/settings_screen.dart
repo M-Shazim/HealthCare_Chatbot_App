@@ -1,26 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'theme_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'; // ✅ Import Riverpod
+import 'theme_provider.dart'; // Adjust path if needed
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget { // ✅ Use ConsumerStatefulWidget
   @override
   _SettingsScreenState createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> { // ✅ Use ConsumerState
   bool _notificationsEnabled = false;
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
+    // ✅ Access the theme provider using the ref object
+    final themeNotifier = ref.watch(themeProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Settings",
+        title: Text(
+          "Settings",
           style: TextStyle(
             fontFamily: 'Glacial',
             color: Colors.white,
-          ),),
+          ),
+        ),
         backgroundColor: Theme.of(context).primaryColor,
         elevation: 4,
       ),
@@ -62,10 +65,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: SwitchListTile(
               secondary: Icon(Icons.dark_mode, color: Theme.of(context).primaryColor),
               title: Text("Dark Mode"),
-              value: themeProvider.isDarkMode,
-              onChanged: (value) {
-                themeProvider.toggleTheme(value);
-              },
+                value: themeNotifier.isDarkMode,
+                onChanged: (value) {
+                  themeNotifier.toggleTheme(value);
+                }
             ),
           ),
           SizedBox(height: 10),

@@ -152,8 +152,47 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       List<Placemark> placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
       Placemark place = placemarks.first;
 
+      // ✅ Combine multiple fields for a more specific location
+      String specificLocation = '';
+
+
+      //Commented out, because in case of lower towns or villages, the results may vary.
+      // Start with the smallest known unit (subLocality/town)
+      // if (place.subLocality != null && place.subLocality!.isNotEmpty) {
+      //   specificLocation += '${place.subLocality}, ';
+      // }
+      //
+      // // Add the city (locality)
+      // if (place.locality != null && place.locality!.isNotEmpty) {
+      //   specificLocation += '${place.locality}, ';
+      // }
+
+      // Add the city (subadministrativeArea)
+      if (place.subAdministrativeArea != null && place.subAdministrativeArea!.isNotEmpty) {
+        specificLocation += '${place.subAdministrativeArea}, ';
+      }
+
+      // Add the province (administrativeArea)
+      if (place.administrativeArea != null && place.administrativeArea!.isNotEmpty) {
+        specificLocation += '${place.administrativeArea}, ';
+      }
+
+      // Add the country
+      if (place.country != null && place.country!.isNotEmpty) {
+        specificLocation += '${place.country}';
+      }
+      // if (place.subAdministrativeArea != null && place.subAdministrativeArea!.isNotEmpty) {
+      //   specificLocation = '${place.subAdministrativeArea}, ${place.administrativeArea}, ${place.country}';
+      // } else {
+      //   specificLocation = '${place.locality}, ${place.administrativeArea}, ${place.country}';
+      // }
+      print(specificLocation);
+      // Clean up any trailing commas and spaces
+      specificLocation = specificLocation.trim().replaceAll(RegExp(r',\s*$'), '');
+      print(specificLocation);
+
       setState(() {
-        controllers['Location']!.text = '${place.locality}, ${place.country}';
+        controllers['Location']!.text = specificLocation;
       });
     } catch (e) {
       showCustomSnackBar(
@@ -326,7 +365,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -337,67 +375,82 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: profileAsync.when(
         data: (profile) {
-          // No need to update controllers here.
-          // The data is fetched in initState and populates the controllers.
-          // The UI reads from the controllers directly.
           if (profile == null) {
             return Center(child: Text("No profile found"));
           }
-          return Column(
-            children: [
-              // Header
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.only(top: 60, bottom: 30),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: isDark ? [Colors.teal.shade800, Colors.teal.shade600] : [Color(0xFFB4DBDC), Color(0xFF81C5C6)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+
+          // ✅ Wrap everything in a CustomScrollView for the collapsing effect
+          return CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 250.0,
+                // floating: false,
+                pinned: true,
+                flexibleSpace: FlexibleSpaceBar(
+                  title: Text(
+                    '',
+                    style: TextStyle(
+                      fontFamily: 'Glacial',
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
                   ),
-                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-                ),
-                child: Column(
-                  children: [
-                    Stack(
-                      alignment: Alignment.bottomRight,
+                  centerTitle: true,
+                  background: Container(
+                    padding: EdgeInsets.only(top: 60, bottom: 30),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: isDark ? [Colors.teal.shade800, Colors.teal.shade600] : [Color(0xFFB4DBDC), Color(0xFF81C5C6)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                    child: Column(
                       children: [
-                        CircleAvatar(
-                          radius: 55,
-                          backgroundImage: _profileImage != null ? FileImage(_profileImage!) : AssetImage('assets/pp.jpg') as ImageProvider,
+                        SizedBox(height: 20),
+                        Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            CircleAvatar(
+                              radius: 55,
+                              backgroundImage: _profileImage != null ? FileImage(_profileImage!) : AssetImage('assets/pp.jpg') as ImageProvider,
+                            ),
+                            GestureDetector(
+                              onTap: _pickImage,
+                              child: CircleAvatar(
+                                backgroundColor: Colors.white,
+                                radius: 18,
+                                child: Icon(Icons.camera_alt, size: 18, color: Theme.of(context).primaryColor),
+                              ),
+                            ),
+                          ],
                         ),
-                        GestureDetector(
-                          onTap: _pickImage,
-                          child: CircleAvatar(
-                            backgroundColor: Colors.white,
-                            radius: 18,
-                            child: Icon(Icons.camera_alt, size: 18, color: Theme.of(context).primaryColor),
-                          ),
+                        SizedBox(height: 10),
+                        Text(
+                          '${controllers['First Name']!.text} ${controllers['Last Name']!.text}',
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'Glacial', color: isDark ? Colors.white : Colors.black),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          controllers['Email']!.text,
+                          style: TextStyle(color: isDark ? Colors.white70 : Colors.teal.shade900, fontFamily: 'Glacial', fontSize: 14),
                         ),
                       ],
                     ),
-                    SizedBox(height: 10),
-                    Text(
-                      '${controllers['First Name']!.text} ${controllers['Last Name']!.text}',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'Glacial', color: Theme.of(context).primaryColor),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      controllers['Email']!.text,
-                      style: TextStyle(color: isDark ? Colors.white70 : Colors.teal.shade900, fontFamily: 'Glacial', fontSize: 14),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              // Fields
-              Expanded(
+              // ✅ Wrap the rest of your content in a SliverToBoxAdapter
+              SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: ListView(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
                     children: [
                       _buildProfileField('First Name', Icons.person),
                       _buildProfileField('Last Name', Icons.person_outline),
                       _buildProfileField('Username', Icons.alternate_email),
+                      // ... (the rest of your _buildProfileField calls and widgets)
                       _buildProfileField('Email', Icons.email),
                       _buildProfileField('Age', Icons.cake),
                       Container(

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from users.models import CustomUser
+from users.models import CustomUser, SearchHistory
 from django.contrib.auth.hashers import make_password
 
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -13,6 +13,12 @@ from django.utils.encoding import force_bytes, force_str
 from users.models import CustomUser
 from django.core.mail import send_mail
 from django.conf import settings
+
+class SearchHistorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SearchHistory
+        fields = ['specialty', 'timestamp']
+        read_only_fields = ['timestamp']
 
 class CustomUserSerializer(serializers.ModelSerializer):
     class Meta:

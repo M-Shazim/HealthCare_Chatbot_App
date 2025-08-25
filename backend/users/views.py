@@ -1,5 +1,5 @@
 from rest_framework import generics, permissions
-from users.models import CustomUser
+from users.models import CustomUser, SearchHistory
 from users.serializers import CustomUserSerializer
 
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -12,7 +12,7 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
-from .serializers import PasswordResetRequestSerializer, PasswordResetConfirmSerializer, FcmTokenSerializer
+from .serializers import PasswordResetRequestSerializer, PasswordResetConfirmSerializer, FcmTokenSerializer, SearchHistorySerializer
 
 # Register endpoint (open to everyone)
 class RegisterUserView(generics.CreateAPIView):
@@ -137,3 +137,19 @@ class UpdateFcmTokenView(APIView):
             request.user.save()
             return Response({'message': 'FCM token updated successfully'}, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+
+class SearchHistoryView(generics.ListCreateAPIView):
+    serializer_class = SearchHistorySerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        # Return the last 10 searches for the current authenticated user
+        return SearchHistory.objects.filter(user=self.request.user).order_by('-timestamp')[:10]
+
+    def perform_create(self, serializer):
+        # Before saving, associate the search with the current user
+        # This prevents saving duplicate searches for the same user
+        specialty = serializer.validated_data['specialty']
+        SearchHistory.objects.get_or_create(user=self.request.user, specialty=specialty)

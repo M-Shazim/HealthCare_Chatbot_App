@@ -1,12 +1,11 @@
+// lib/screens/home_screen.dart
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:frontend/models/user_profile.dart';
-
-// ✅ Import Riverpod
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/user_profile_provider.dart';
+import '../providers/search_history_provider.dart';
 
-// ✅ Change to ConsumerStatefulWidget
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -14,9 +13,7 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-// ✅ Change to ConsumerState
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-
   String getGreetingName(UserProfile profile) {
     if (profile.username.isNotEmpty) {
       return profile.username;
@@ -36,13 +33,64 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  Widget _buildQuickActionCard(String? lastSearch) {
+    final theme = Theme.of(context);
+    final title = lastSearch != null ? "Your Last Search" : "Find a Doctor";
+    final subtitle = lastSearch != null ? "Tap to search for a $lastSearch" : "Start your health journey now!";
+    final icon = lastSearch != null ? Icons.search : Icons.medical_services_outlined;
+    final route = '/Appointments';
+
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 6,
+      child: InkWell(
+        onTap: () {
+          Navigator.pushNamed(context, route, arguments: lastSearch);
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: theme.primaryColor,
+                child: Icon(icon, color: Colors.white, size: 28),
+                radius: 30,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios_rounded, color: theme.primaryColor, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // ✅ Watch the Riverpod provider here using ref
     final userProfileAsync = ref.watch(userProfileProvider);
+    final searchHistoryAsync = ref.watch(searchHistoryProvider);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -69,19 +117,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      // ✅ Pass the async data to the drawer
       drawer: _buildDrawer(context, userProfileAsync),
       body: userProfileAsync.when(
         data: (profile) {
           if (profile == null) {
             return const Center(child: Text("Profile not found."));
           }
+
+          final lastSearch = searchHistoryAsync.value?.firstOrNull;
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Welcome section
                 Text(
                   "Hello, ${getGreetingName(profile)} 👋",
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'Glacial'),
@@ -92,8 +141,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style: TextStyle(fontSize: 16, color: theme.textTheme.bodyMedium!.color),
                 ),
                 const SizedBox(height: 20),
-                // ... rest of your UI ...
-                // Quick action buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -105,26 +152,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Today's appointment
-                Text("Today's Appointment", style: theme.textTheme.titleMedium),
+                Text("Your Health Summary", style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
-                Card(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  color: theme.cardColor,
-                  elevation: 4,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: theme.primaryColor,
-                      child: const Icon(Icons.local_hospital, color: Colors.white),
-                    ),
-                    title: Text("Dr. Sarah Khan", style: theme.textTheme.bodyLarge),
-                    subtitle: const Text("2:30 PM - Cardiologist"),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  ),
-                ),
+                _buildQuickActionCard(lastSearch),
+
                 const SizedBox(height: 24),
 
-                // Health tips
+                Text("Recent Searches", style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+
+                // ✅ This section is optimized
+                searchHistoryAsync.when(
+                  data: (history) {
+                    final displayHistory = history.where((s) => s != lastSearch).toList();
+                    if (displayHistory.isEmpty && lastSearch == null) {
+                      return const Center(child: Text('Start a new search to see your history.'));
+                    } else if (displayHistory.isEmpty) {
+                      return const Center(child: Text('No other recent searches.'));
+                    }
+                    return SizedBox(
+                      height: 40,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: displayHistory.length,
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ActionChip(
+                              label: Text(displayHistory[index]),
+                              backgroundColor: Colors.blue.shade50,
+                              labelStyle: TextStyle(color: Colors.blue.shade800, fontWeight: FontWeight.bold),
+                              onPressed: () {
+                                Navigator.pushNamed(context, '/Appointments', arguments: displayHistory[index]);
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (err, stack) => const Center(child: Text('Failed to load history.')),
+                ),
+
+                const SizedBox(height: 24),
+
                 Text("Health Tips", style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Card(
@@ -170,7 +242,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // A separate method to build the drawer so you can pass it the async data
   Widget _buildDrawer(BuildContext context, AsyncValue<UserProfile?> userProfileAsync) {
     return Drawer(
       backgroundColor: Colors.transparent,
@@ -193,7 +264,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   return ListView(
                     children: [
                       _buildDrawerHeader(profile),
-                      // ... rest of your drawer items ...
                       _drawerItem(Icons.home, 'Home', 'Home'),
                       _drawerItem(Icons.person, 'Profile', '/Profile'),
                       _drawerItem(Icons.smart_toy, 'Chatbot', '/Chatbot'),

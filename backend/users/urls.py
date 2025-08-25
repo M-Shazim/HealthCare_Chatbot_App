@@ -21,6 +21,8 @@ urlpatterns = [
 
     path('update-fcm-token/', UpdateFcmTokenView.as_view(), name='update-fcm-token'),
 
+    path('search-history/', SearchHistoryView.as_view(), name='search-history'),
+
 ]
 
 

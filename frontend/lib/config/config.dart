@@ -25,4 +25,10 @@ class ApiConfig {
   static String reminderDetailUrl(int id) => "$baseUrl/api/reminders/$id/";
 
   static String get updateFcmToken => "$baseUrl/api/users/update-fcm-token/";
+
+
+  // ✅ New Endpoint for Doctor Search
+  static String get doctorSearch => "$baseUrl/api/doctors/";
+
+  static String searchHistory = "$baseUrl/api/users/search-history/";
 }
