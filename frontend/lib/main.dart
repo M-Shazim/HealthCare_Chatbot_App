@@ -29,7 +29,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 
-import 'package:flutter_downloader/flutter_downloader.dart';
+// import 'package:flutter_downloader/flutter_downloader.dart';
 
 // Create a FlutterLocalNotificationsPlugin instance
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -75,11 +75,11 @@ Future<void> main() async {
       ?.createNotificationChannel(channel);
 
   // ✅ Initialize flutter_downloader and register the download callback
-  await FlutterDownloader.initialize(
-    debug: true,
-    ignoreSsl: true,
-  );
-  FlutterDownloader.registerCallback(downloadCallback);
+  // await FlutterDownloader.initialize(
+  //   debug: true,
+  //   ignoreSsl: true,
+  // );
+  // FlutterDownloader.registerCallback(downloadCallback);
 
   // ✅ Listen for foreground messages and show a local notification
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {

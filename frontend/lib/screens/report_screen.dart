@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frontend/services/report_service.dart';
 import '../providers/user_profile_provider.dart';
+import '../utils/snackbar_helper.dart';
 
 // ✅ Change to a ConsumerStatefulWidget
 class ReportScreen extends ConsumerStatefulWidget {
@@ -62,7 +63,6 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       _isLoading = true;
       _errorMessage = null;
     });
-
     try {
       final reportService = ReportService();
       await reportService.generateAndDownloadReport(
@@ -71,13 +71,23 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         endDate: _endDate!,
         reportType: _reportType,
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Report downloaded successfully!')),
+
+      // ✅ Use your custom helper class for the success message
+      showCustomSnackBar(
+        context,
+        'Report saved successfully! Check your Downloads folder.',
       );
+
     } catch (e) {
       setState(() {
         _errorMessage = e.toString().replaceFirst('Exception: ', '');
       });
+      // ✅ Use your custom helper class for the error message as well
+      showCustomSnackBar(
+        context,
+        'Error: $_errorMessage',
+        backgroundColor: Colors.red,
+      );
     } finally {
       setState(() {
         _isLoading = false;
