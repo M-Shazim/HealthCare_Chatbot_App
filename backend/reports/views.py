@@ -52,6 +52,7 @@ class ReportGenerationView(APIView):
         protocol = "https" if request.is_secure() else "http"
         host = request.get_host()
         base_url = f"{protocol}://{host}"
+        
         # ✅ Return the full, absolute URL
         download_url = f"{base_url}{settings.MEDIA_URL}reports/{file_name}"
 
