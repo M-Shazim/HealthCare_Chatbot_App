@@ -11,6 +11,8 @@ class Interaction(models.Model):
     ai_diagnosis = models.TextField(blank=True, null=True)
     ai_specialty = models.TextField(blank=True, null=True)
     ai_medication = models.TextField(blank=True, null=True)
+    ai_conclusion = models.TextField(null=True, blank=True)
+
 
     def __str__(self):
         return f"Interaction by {self.user.username} at {self.timestamp}"

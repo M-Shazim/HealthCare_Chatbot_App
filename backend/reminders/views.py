@@ -52,13 +52,23 @@ class ReminderListCreateView(generics.ListCreateAPIView):
         )
         
         if schedule:
-            task = PeriodicTask.objects.create(
-                interval=schedule, # ✅ Use 'interval' for IntervalSchedule
-                name=f"Reminder for {reminder.medication_name} (ID: {reminder.id})",
-                task='notifications.tasks.send_reminder_notification_task',
-                args=json.dumps([reminder.id]),
-                enabled=True,
-            )
+            if reminder.frequency == "Daily":
+                task = PeriodicTask.objects.create(
+                    crontab=schedule,  # ✅ for daily tasks
+                    name=f"Reminder for {reminder.medication_name} (ID: {reminder.id})",
+                    task="notifications.tasks.send_reminder_notification_task",
+                    args=json.dumps([reminder.id]),
+                    enabled=True,
+                )
+            else:
+                task = PeriodicTask.objects.create(
+                    interval=schedule,  # ✅ for interval/custom tasks
+                    name=f"Reminder for {reminder.medication_name} (ID: {reminder.id})",
+                    task="notifications.tasks.send_reminder_notification_task",
+                    args=json.dumps([reminder.id]),
+                    enabled=True,
+                )
+
             reminder.task = task
             reminder.save()
 

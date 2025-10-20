@@ -30,6 +30,8 @@ class ReportGenerationView(APIView):
         try:
             start_date = datetime.datetime.fromisoformat(start_date_str)
             end_date = datetime.datetime.fromisoformat(end_date_str)
+            # ✅ Extend end_date to include the full final day (23:59:59)
+            end_date = end_date + datetime.timedelta(days=1) - datetime.timedelta(seconds=1)
         except ValueError:
             return Response({"error": "Invalid date format. Use ISO 8601."}, status=status.HTTP_400_BAD_REQUEST)
 

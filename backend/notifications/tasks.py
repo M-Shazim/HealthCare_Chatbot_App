@@ -33,6 +33,7 @@ def send_scheduled_notification_task(notification_id):
 # ✅ New task for scheduled reminders
 @shared_task
 def send_reminder_notification_task(reminder_id):
+    print(f"[DEBUG] Received reminder_id: {reminder_id}")
     try:
         reminder = Reminder.objects.get(pk=reminder_id)
         
