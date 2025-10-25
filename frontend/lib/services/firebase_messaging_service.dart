@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import '../config/config.dart';
 import 'token_service.dart';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
+
 
 class FirebaseMessagingService {
   final _firebaseMessaging = FirebaseMessaging.instance;
@@ -11,16 +13,33 @@ class FirebaseMessagingService {
   Future<void> initNotifications() async {
     print("initnotification running");
     // Request permission from the user
-    await _firebaseMessaging.requestPermission();
+    NotificationSettings settings = await _firebaseMessaging.requestPermission();
 
-    // Get the FCM device token
-    final fcmToken = await _firebaseMessaging.getToken();
+    // Check if user granted permissions
+    if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      print("iOS notification permission denied");
+    }
 
-    if (fcmToken != null) {
-      print('FCM Token: $fcmToken');
-      await _sendTokenToServer(fcmToken);
+    try {
+      // Get the FCM token
+      final fcmToken = await _firebaseMessaging.getToken();
+
+      if (fcmToken != null) {
+        print('FCM Token: $fcmToken');
+        await _sendTokenToServer(fcmToken);
+      } else {
+        print("FCM token not available yet (iOS APNs may still be registering).");
+        // Schedule a retry in a few seconds if needed
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          Future.delayed(Duration(seconds: 5), () => initNotifications());
+        }
+      }
+    } catch (e) {
+      print("Error fetching FCM token: $e");
+      // Do not block login; just log the error
     }
   }
+
 
   Future<void> _sendTokenToServer(String token) async {
     final accessToken = await _tokenService.getValidAccessToken();

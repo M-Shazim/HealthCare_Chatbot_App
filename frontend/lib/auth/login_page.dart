@@ -67,7 +67,8 @@ class _LoginPageState extends State<LoginPage> {
             );
 
             final firebaseService = FirebaseMessagingService();
-            await firebaseService.initNotifications();
+            // await firebaseService.initNotifications();
+            firebaseService.initNotifications();
 
             // Save user profile for offline use
             final profile = UserProfile.fromJson(data['user']);
