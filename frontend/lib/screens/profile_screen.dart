@@ -104,19 +104,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!mounted) return;
 
     setState(() {
-      // Correctly reference backend keys (first_name, last_name, etc.)
-      controllers['First Name']!.text = profileData['first_name'] ?? '';
-      controllers['Last Name']!.text = profileData['last_name'] ?? '';
-      controllers['Username']!.text = profileData['username'] ?? '';
-      controllers['Email']!.text = profileData['email'] ?? '';
-      controllers['Age']!.text = profileData['age']?.toString() ?? '';
-      controllers['Phone']!.text = profileData['phone'] ?? '';
-      controllers['Location']!.text = profileData['location'] ?? '';
-      controllers['Bio']!.text = profileData['bio'] ?? '';
+      // 🩵 FIX: use safe null fallback for all
+      controllers['First Name']!.text = (profileData['first_name'] ?? '').toString();
+      controllers['Last Name']!.text = (profileData['last_name'] ?? '').toString();
+      controllers['Username']!.text = (profileData['username'] ?? '').toString();
+      controllers['Email']!.text = (profileData['email'] ?? '').toString();
+      controllers['Age']!.text = (profileData['age']?.toString() ?? '');
+      controllers['Phone']!.text = (profileData['phone'] ?? '').toString();
+      controllers['Location']!.text = (profileData['location'] ?? '').toString();
+      controllers['Bio']!.text = (profileData['bio'] ?? '').toString();
 
-      gender = profileData['gender'] ?? 'Male';
+      // 🩵 FIX: ensure gender is valid
+      final validGenders = ['Male', 'Female', 'Other'];
+      final fetchedGender = (profileData['gender'] ?? '').toString();
+      gender = validGenders.contains(fetchedGender) ? fetchedGender : 'Male';
     });
   }
+
 
   Future<void> _pickImage() async {
     final picked = await _picker.pickImage(source: ImageSource.gallery);
@@ -369,6 +373,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final profileAsync = ref.watch(userProfileProvider);
+    final genderOptions = ['Male', 'Female', 'Other'];
+
 
     return Scaffold(
       key: _scaffoldKey,
@@ -388,7 +394,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 pinned: true,
                 flexibleSpace: FlexibleSpaceBar(
                   title: Text(
-                    '',
+                    '', // keep title empty since you're using custom layout below
                     style: TextStyle(
                       fontFamily: 'Glacial',
                       color: isDark ? Colors.white : Colors.black,
@@ -396,48 +402,87 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   centerTitle: true,
                   background: Container(
-                    padding: EdgeInsets.only(top: 60, bottom: 30),
+                    padding: const EdgeInsets.only(top: 60, bottom: 30),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: isDark ? [Colors.teal.shade800, Colors.teal.shade600] : [Color(0xFFB4DBDC), Color(0xFF81C5C6)],
+                        colors: isDark
+                            ? [Colors.teal.shade800, Colors.teal.shade600]
+                            : [const Color(0xFFB4DBDC), const Color(0xFF81C5C6)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                     ),
                     child: Column(
                       children: [
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
+
+                        // 🩵 Profile Image
                         Stack(
                           alignment: Alignment.bottomRight,
                           children: [
                             CircleAvatar(
                               radius: 55,
-                              backgroundImage: _profileImage != null ? FileImage(_profileImage!) : AssetImage('assets/pp.jpg') as ImageProvider,
+                              backgroundImage: _profileImage != null
+                                  ? FileImage(_profileImage!)
+                                  : const AssetImage('assets/pp.jpg') as ImageProvider,
                             ),
                             GestureDetector(
                               onTap: _pickImage,
                               child: CircleAvatar(
                                 backgroundColor: Colors.white,
                                 radius: 18,
-                                child: Icon(Icons.camera_alt, size: 18, color: Theme.of(context).primaryColor),
+                                child: Icon(
+                                  Icons.camera_alt,
+                                  size: 18,
+                                  color: Theme.of(context).primaryColor,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 10),
+
+                        const SizedBox(height: 10),
+
+                        // 🩵 Safe display name with fallbacks
                         Text(
-                          '${controllers['First Name']!.text} ${controllers['Last Name']!.text}',
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'Glacial', color: isDark ? Colors.white : Colors.black),
+                          (() {
+                            final first = controllers['First Name']?.text.trim() ?? '';
+                            final last = controllers['Last Name']?.text.trim() ?? '';
+                            final username = controllers['Username']?.text.trim() ?? '';
+                            if (first.isNotEmpty || last.isNotEmpty) {
+                              return '$first $last';
+                            } else if (username.isNotEmpty) {
+                              return username;
+                            } else {
+                              return 'User';
+                            }
+                          })(),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Glacial',
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
                         ),
-                        SizedBox(height: 4),
+
+                        const SizedBox(height: 4),
+
+                        // 🩵 Safe email display with fallback
                         Text(
-                          controllers['Email']!.text,
-                          style: TextStyle(color: isDark ? Colors.white70 : Colors.teal.shade900, fontFamily: 'Glacial', fontSize: 14),
+                          (controllers['Email']?.text.trim().isNotEmpty ?? false)
+                              ? controllers['Email']!.text.trim()
+                              : 'No email provided',
+                          style: TextStyle(
+                            color: isDark ? Colors.white70 : Colors.teal.shade900,
+                            fontFamily: 'Glacial',
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
+
               ),
               // ✅ Wrap the rest of your content in a SliverToBoxAdapter
               SliverToBoxAdapter(
@@ -464,13 +509,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           children: [
                             Icon(Icons.male, color: Theme.of(context).primaryColor),
                             SizedBox(width: 14),
+
                             Expanded(
+                              // 🩵 FIX: Prevent null/invalid gender crash
+
                               child: DropdownButton<String>(
-                                value: gender,
+                                value: genderOptions.contains(gender) ? gender : null,
                                 isExpanded: true,
-                                items: ['Male', 'Female', 'Other'].map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
+                                hint: const Text("Select Gender"), // show hint if no valid gender
+                                items: genderOptions
+                                    .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+                                    .toList(),
                                 onChanged: (value) {
-                                  setState(() => gender = value!);
+                                  if (value != null) {
+                                    setState(() => gender = value);
+                                  }
                                 },
                               ),
                             ),

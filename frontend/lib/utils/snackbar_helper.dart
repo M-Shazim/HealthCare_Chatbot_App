@@ -22,7 +22,7 @@ void showCustomSnackBar(
         borderRadius: BorderRadius.circular(12),
       ),
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      duration: const Duration(seconds: 3),
+      duration: const Duration(seconds: 1),
       elevation: 8,
     ),
   );

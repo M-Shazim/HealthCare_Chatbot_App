@@ -198,6 +198,21 @@ class _LoginPageState extends State<LoginPage> {
                 validator: (value) =>
                 value!.isEmpty ? 'Please enter your password' : null,
               ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.pushNamed(context, '/forgot-password'),
+                  child: Text(
+                    "Forgot Password?",
+                    style: TextStyle(
+                      fontFamily: 'Glacial',
+                      color: Color(0xFF00687A),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+
               SizedBox(height: 24),
 
               // 🔘 Login Button

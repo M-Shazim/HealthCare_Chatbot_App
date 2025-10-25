@@ -76,7 +76,10 @@ class HistoryScreen extends ConsumerWidget {
                   itemCount: interactions.length,
                   itemBuilder: (context, index) {
                     final interaction = interactions[index];
-                    final formattedDate = DateFormat('yyyy-MM-dd HH:mm').format(interaction.timestamp);
+                    // 💡 FIX: Safely format the date using a null check
+                    final formattedDate = interaction.timestamp != null
+                        ? DateFormat('yyyy-MM-dd HH:mm').format(interaction.timestamp!)
+                        : 'N/A';
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Card(

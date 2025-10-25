@@ -29,6 +29,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 
+import 'auth/forgot_password.dart';
+import 'auth/reset_password.dart';
+
 // import 'package:flutter_downloader/flutter_downloader.dart';
 
 // Create a FlutterLocalNotificationsPlugin instance
@@ -176,6 +179,8 @@ class HealthcareChatbotApp extends riverpod.ConsumerWidget {
         '/welcome': (context) => WelcomeScreen(),
         '/register': (context) => RegistrationPage(),
         '/login': (context) => LoginPage(),
+        '/reset-password': (context) => ResetPasswordPage(uid: '', token: ''),
+        '/forgot-password': (context) => ForgotPasswordPage(),
         '/home': (context) => HomeScreen(),
         '/Profile': (context) => ProfileScreen(),
         '/Chatbot': (context) => ChatbotScreen(),

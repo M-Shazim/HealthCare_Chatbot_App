@@ -33,4 +33,7 @@ class ApiConfig {
   static String searchHistory = "$baseUrl/api/users/search-history/";
 
   static String reportGeneration = '$baseUrl/api/reports/generate/';
+
+  // ✅ New endpoint for deleting chat history
+  static String deleteChatHistory = '$baseUrl/api/interactions/delete-history/';
 }
