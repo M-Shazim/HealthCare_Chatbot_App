@@ -1,10 +1,33 @@
-# iOS build configuration for Flutter project
+# Uncomment this line to define a global platform for your project
 platform :ios, '15.0'
+
+# CocoaPods analytics sends network stats. Set to false to disable.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
 use_frameworks!
 use_modular_headers!
 
 target 'Runner' do
-  flutter_application_path = '../'
-  eval(File.read(File.join(flutter_application_path, '.flutter-plugins-dependencies')))
+  # Flutter iOS pods
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  # Add plugin pods explicitly if needed
+  pod 'connectivity_plus', :path => '.symlinks/plugins/connectivity_plus/ios'
+  pod 'firebase_core', :path => '.symlinks/plugins/firebase_core/ios'
+  pod 'firebase_messaging', :path => '.symlinks/plugins/firebase_messaging/ios'
+  pod 'flutter_file_dialog', :path => '.symlinks/plugins/flutter_file_dialog/ios'
+  pod 'flutter_local_notifications', :path => '.symlinks/plugins/flutter_local_notifications/ios'
+  pod 'flutter_secure_storage', :path => '.symlinks/plugins/flutter_secure_storage/ios'
+  pod 'geocoding_ios', :path => '.symlinks/plugins/geocoding_ios/ios'
+  pod 'geolocator_apple', :path => '.symlinks/plugins/geolocator_apple/darwin'
+  pod 'image_picker_ios', :path => '.symlinks/plugins/image_picker_ios/ios'
+  pod 'path_provider_foundation', :path => '.symlinks/plugins/path_provider_foundation/darwin'
+  pod 'permission_handler_apple', :path => '.symlinks/plugins/permission_handler_apple/ios'
+  pod 'url_launcher_ios', :path => '.symlinks/plugins/url_launcher_ios/ios'
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+  end
 end
