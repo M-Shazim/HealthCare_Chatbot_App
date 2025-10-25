@@ -1,33 +1,39 @@
 # Uncomment this line to define a global platform for your project
-platform :ios, '15.0'
+platform :ios, '13.0'
 
-# CocoaPods analytics sends network stats. Set to false to disable.
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
-use_frameworks!
-use_modular_headers!
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
 
-target 'Runner' do
-  # Flutter iOS pods
-  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+# Flutter integration
+require File.expand_path('../Flutter/Flutter.framework/flutter_export_environment.rb', __FILE__)
 
-  # Add plugin pods explicitly if needed
-  pod 'connectivity_plus', :path => '.symlinks/plugins/connectivity_plus/ios'
-  pod 'firebase_core', :path => '.symlinks/plugins/firebase_core/ios'
-  pod 'firebase_messaging', :path => '.symlinks/plugins/firebase_messaging/ios'
-  pod 'flutter_file_dialog', :path => '.symlinks/plugins/flutter_file_dialog/ios'
-  pod 'flutter_local_notifications', :path => '.symlinks/plugins/flutter_local_notifications/ios'
-  pod 'flutter_secure_storage', :path => '.symlinks/plugins/flutter_secure_storage/ios'
-  pod 'geocoding_ios', :path => '.symlinks/plugins/geocoding_ios/ios'
-  pod 'geolocator_apple', :path => '.symlinks/plugins/geolocator_apple/darwin'
-  pod 'image_picker_ios', :path => '.symlinks/plugins/image_picker_ios/ios'
-  pod 'path_provider_foundation', :path => '.symlinks/plugins/path_provider_foundation/darwin'
-  pod 'permission_handler_apple', :path => '.symlinks/plugins/permission_handler_apple/ios'
-  pod 'url_launcher_ios', :path => '.symlinks/plugins/url_launcher_ios/ios'
+def parse_KV_file(file, separator='=')
+  if !File.exist?(file)
+    return []
+  end
+  File.readlines(file).map(&:strip).map { |line|
+    next if line.empty? || line.start_with?('#')
+    key, value = line.split(separator, 2)
+    [key, value]
+  }.compact.to_h
 end
 
-post_install do |installer|
-  installer.pods_project.targets.each do |target|
-    flutter_additional_ios_build_settings(target)
-  end
+def install_all_flutter_pods(flutter_application_path)
+  eval(File.read(File.join(flutter_application_path, '.flutter-plugins-dependencies')))
+end
+
+target 'Runner' do
+  use_frameworks!
+  use_modular_headers!
+
+  # Flutter Pods
+  install_all_flutter_pods(File.dirname(File.realpath(__FILE__)))
+
+  # Pods for other plugins can be added here
 end
