@@ -1,6 +1,7 @@
 # interactions/admin.py
 from django.contrib import admin
-from .models import Interaction
+from .models import Interaction, ConversationState, Chat
 
-# Register your models here.
 admin.site.register(Interaction)
+admin.site.register(ConversationState)
+admin.site.register(Chat)

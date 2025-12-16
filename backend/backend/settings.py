@@ -15,6 +15,19 @@ EMAIL_HOST_USER = config("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
 GEMINI_API_KEY = config("GEMINI_API_KEY")
 
+# LLM Configuration
+LLM_PROVIDER = config("LLM_PROVIDER", default="gemini")  # 'gemini' or 'custom'
+CUSTOM_LLM_ENDPOINT = config("CUSTOM_LLM_ENDPOINT", default=None)
+CUSTOM_LLM_TIMEOUT = config("CUSTOM_LLM_TIMEOUT", default=30, cast=int)
+
+# RAG Configuration
+RAG_ENABLED = config("RAG_ENABLED", default=False, cast=bool)
+VECTOR_DB_PATH = config("VECTOR_DB_PATH", default=os.path.join(Path(__file__).resolve().parent.parent, 'vector_db'))
+EMBEDDING_MODEL = config("EMBEDDING_MODEL", default="all-MiniLM-L6-v2")
+RAG_COLLECTION_NAME = config("RAG_COLLECTION_NAME", default="medical_knowledge")
+RAG_TOP_K = config("RAG_TOP_K", default=3, cast=int)
+
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 MEDIA_URL = '/media/'
