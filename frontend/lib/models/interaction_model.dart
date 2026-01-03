@@ -12,6 +12,7 @@ class Interaction {
   final String? aiMedication;
   final String? aiConclusion; // ✅ NEW: Conclusion text field
   final bool? hasConclusion;
+  final int? chatId;  // ✅ NEW: Chat ID field
 
   Interaction({
     this.id,
@@ -22,8 +23,9 @@ class Interaction {
     this.aiDiagnosis,
     this.aiSpecialty,
     this.aiMedication,
-    this.aiConclusion, // ✅ Add to constructor
+    this.aiConclusion,
     this.hasConclusion,
+    this.chatId,
   });
 
   factory Interaction.fromJson(Map<String, dynamic> json) {
@@ -36,8 +38,9 @@ class Interaction {
       aiDiagnosis: json['ai_diagnosis'],
       aiSpecialty: json['ai_specialty'],
       aiMedication: json['ai_medication'],
-      aiConclusion: json['ai_conclusion_text'], // ✅ Map the new field
+      aiConclusion: json['ai_conclusion'], // ✅ Map the new field
       hasConclusion: json['ai_diagnosis'] != null, // ✅ Determine if a conclusion exists
+      chatId: json['chat'],  // ✅ NEW: Map chat ID
     );
   }
 }

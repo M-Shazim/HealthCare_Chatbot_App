@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config/config.dart';
-
 import '../utils/snackbar_helper.dart';
+import '../utils/validation_helper.dart'; // ✅ NEW
 
 class RegistrationPage extends StatefulWidget {
   @override
@@ -15,10 +15,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  PasswordStrength _passwordStrength = PasswordStrength.empty; // ✅ NEW
 
   final TextEditingController _FirstNameController = TextEditingController();
   final TextEditingController _LastNameController = TextEditingController();
-
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -184,23 +184,20 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 TextFormField(
                   controller: _FirstNameController,
                   decoration: _inputDecoration('First Name'),
-                  validator: (value) =>
-                  value!.isEmpty ? 'Please enter your first name' : null,
+                  validator: (value) => ValidationHelper.validateName(value, 'First name'),
                 ),
                 SizedBox(height: 14),
                 TextFormField(
                   controller: _LastNameController,
                   decoration: _inputDecoration('Last Name'),
-                  validator: (value) =>
-                  value!.isEmpty ? 'Please enter your last name' : null,
+                  validator: (value) => ValidationHelper.validateName(value, 'Last name'),
                 ),
                 SizedBox(height: 14),
                 // 👤 Username
                 TextFormField(
                   controller: _usernameController,
                   decoration: _inputDecoration('Username'),
-                  validator: (value) =>
-                  value!.isEmpty ? 'Please enter a username' : null,
+                  validator: ValidationHelper.validateUsername,
                 ),
                 SizedBox(height: 14),
 
@@ -210,8 +207,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: _inputDecoration('Age'),
-                  validator: (value) =>
-                  value!.isEmpty ? 'Please enter your age' : null,
+                  validator: ValidationHelper.validateAge,
                 ),
                 SizedBox(height: 14),
 
@@ -251,10 +247,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 // 📧 Email
                 TextFormField(
                   controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: _inputDecoration('Email'),
-                  validator: (value) => value!.isEmpty || !value.contains('@')
-                      ? 'Enter a valid email'
-                      : null,
+                  validator: ValidationHelper.validateEmail,
                 ),
                 SizedBox(height: 14),
 
@@ -262,12 +257,15 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  onChanged: (value) {
+                    setState(() {
+                      _passwordStrength = ValidationHelper.getPasswordStrength(value);
+                    });
+                  },
                   decoration: _inputDecoration('Password').copyWith(
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility,
+                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
                         color: Colors.teal.shade700,
                       ),
                       onPressed: () {
@@ -277,9 +275,29 @@ class _RegistrationPageState extends State<RegistrationPage> {
                       },
                     ),
                   ),
-                  validator: (value) =>
-                  value!.length < 6 ? 'Password too short' : null,
+                  validator: ValidationHelper.validatePassword,
                 ),
+                // ✅ Password Strength Indicator
+                if (_passwordController.text.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.only(top: 8, left: 4),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Password Strength: ',
+                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                        ),
+                        Text(
+                          ValidationHelper.getPasswordStrengthText(_passwordStrength),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: ValidationHelper.getPasswordStrengthColor(_passwordStrength),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
                 SizedBox(height: 30),
 

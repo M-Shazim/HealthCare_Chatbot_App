@@ -171,8 +171,12 @@ class _LoginPageState extends State<LoginPage> {
                 controller: _usernameController,
                 decoration: _inputDecoration('Username / Email / Full Name'),
                 style: TextStyle(fontFamily: 'Glacial'),
-                validator: (value) =>
-                value!.isEmpty ? 'Please enter your identifier' : null,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your identifier';
+                  }
+                  return null;
+                },
               ),
               SizedBox(height: 16),
 
@@ -196,8 +200,15 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 style: TextStyle(fontFamily: 'Glacial'),
-                validator: (value) =>
-                value!.isEmpty ? 'Please enter your password' : null,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your password';
+                  }
+                  if (value.length < 6) {
+                    return 'Password must be at least 6 characters';
+                  }
+                  return null;
+                },
               ),
               Align(
                 alignment: Alignment.centerRight,

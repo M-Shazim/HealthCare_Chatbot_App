@@ -168,7 +168,7 @@ class GeminiLLMService(BaseLLMService):
 
 
 class CustomLLMService(BaseLLMService):
-    """Custom LLM Service Implementation (for Phi-3 Mini via ngrok)"""
+    """Custom LLM Service Implementation (for OpenBioLLM via ngrok)"""
     
     def __init__(self):
         """Initialize Custom LLM service"""
@@ -177,6 +177,110 @@ class CustomLLMService(BaseLLMService):
         
         if not self.endpoint:
             logger.warning("CUSTOM_LLM_ENDPOINT not configured in settings")
+    
+    def _extract_medications(self, text: str) -> Optional[str]:
+        """Extract medication information from text using regex patterns"""
+        import re
+        
+        medications = []
+        
+        # Common medication names
+        med_names = [
+            'Ibuprofen', 'Advil', 'Motrin',
+            'Acetaminophen', 'Tylenol', 'Paracetamol',
+            'Aspirin',
+            'Diphenhydramine', 'Benadryl',
+            'Loratadine', 'Claritin',
+            'Omeprazole', 'Prilosec',
+            'Docusate', 'Colace',
+            'Loperamide', 'Imodium',
+            'Dextromethorphan',
+            'Guaifenesin',
+            'Naproxen', 'Aleve'
+        ]
+        
+        # Pattern 1: "MedicationName XXmg dosing instructions"
+        for med_name in med_names:
+            pattern = rf'{med_name}\s+(\d+(?:-\d+)?)\s*mg[^.]*(?:every|twice|once|three times)[^.]*'
+            matches = re.finditer(pattern, text, re.IGNORECASE)
+            for match in matches:
+                medications.append(match.group(0).strip())
+        
+        # Pattern 2: "take XXmg" or "XXmg every"
+        dosage_pattern = r'(?:take|use)\s+(\d+(?:-\d+)?)\s*mg\s+(?:of\s+)?(\w+)[^.]*'
+        matches = re.finditer(dosage_pattern, text, re.IGNORECASE)
+        for match in matches:
+            medications.append(match.group(0).strip())
+        
+        # Pattern 3: Generic "XXmg every Y hours"
+        generic_pattern = r'\d+(?:-\d+)?\s*mg\s+(?:every|twice|once|three times)[^.]*'
+        matches = re.finditer(generic_pattern, text, re.IGNORECASE)
+        for match in matches:
+            med_text = match.group(0).strip()
+            # Only add if not already captured
+            if not any(med_text in existing for existing in medications):
+                medications.append(med_text)
+        
+        # Remove duplicates while preserving order
+        seen = set()
+        unique_meds = []
+        for med in medications:
+            if med.lower() not in seen:
+                seen.add(med.lower())
+                unique_meds.append(med)
+        
+        return '. '.join(unique_meds) if unique_meds else None
+    
+    def _extract_diagnosis(self, text: str) -> Optional[str]:
+        """Extract diagnosis hints from text"""
+        import re
+        
+        # Patterns for diagnosis hints
+        patterns = [
+            r'(?:possible|may indicate|likely|could be|appears to be|suggests?)\s+([^.]+)',
+            r'(?:diagnosis|condition):\s*([^.]+)',
+            r'(?:you may (?:be experiencing|have))\s+([^.]+)',
+        ]
+        
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                diagnosis = match.group(1).strip()
+                # Clean up and limit length
+                if len(diagnosis) > 150:
+                    diagnosis = diagnosis[:150] + '...'
+                return diagnosis
+        
+        return None
+    
+    def _detect_specialty(self, text: str) -> Optional[str]:
+        """Detect medical specialty from text"""
+        specialties = [
+            'Cardiology', 'Dermatology', 'Neurology', 'Orthopedics',
+            'Pediatrics', 'Psychiatry', 'Gastroenterology', 'Pulmonology',
+            'Endocrinology', 'Rheumatology', 'Urology', 'Ophthalmology',
+            'Otolaryngology', 'ENT', 'Emergency Medicine', 'Family Medicine',
+            'Internal Medicine', 'General Medicine', 'Oncology'
+        ]
+        
+        text_lower = text.lower()
+        for specialty in specialties:
+            if specialty.lower() in text_lower:
+                return specialty
+        
+        # Keyword-based detection
+        if any(word in text_lower for word in ['heart', 'cardiac', 'chest pain']):
+            return 'Cardiology'
+        elif any(word in text_lower for word in ['skin', 'rash', 'acne']):
+            return 'Dermatology'
+        elif any(word in text_lower for word in ['headache', 'migraine', 'seizure']):
+            return 'Neurology'
+        elif any(word in text_lower for word in ['bone', 'joint', 'fracture', 'sprain']):
+            return 'Orthopedics'
+        elif any(word in text_lower for word in ['stomach', 'digestive', 'constipation', 'diarrhea']):
+            return 'Gastroenterology'
+        
+        return None
     
     def generate_response(
         self, 
@@ -238,11 +342,39 @@ class CustomLLMService(BaseLLMService):
                 'diagnosis': None,
                 'specialty': None,
                 'medication': None,
-                'conclusion': None,
+                'conclusion': response_text,
             }
             
-            # For custom LLM, we don't have structured output yet
-            # Could be enhanced with prompt engineering or fine-tuning
+            # Parse plain text response to extract structured information
+            try:
+                import re
+                
+                # Extract medications using regex patterns
+                medications = self._extract_medications(response_text)
+                if medications:
+                    result['medication'] = medications
+                    logger.info(f"Extracted medications: {medications}")
+                
+                # Extract diagnosis hints
+                diagnosis = self._extract_diagnosis(response_text)
+                if diagnosis:
+                    result['diagnosis'] = diagnosis
+                    logger.info(f"Extracted diagnosis: {diagnosis}")
+                
+                # Detect medical specialty
+                specialty = self._detect_specialty(response_text)
+                if specialty:
+                    result['specialty'] = specialty
+                else:
+                    result['specialty'] = 'General Medicine'
+                
+                logger.info("Successfully parsed medical information from text")
+                
+            except Exception as parse_error:
+                # If parsing fails, just use plain text
+                logger.warning(f"Text parsing failed, using plain text: {parse_error}")
+                result['text'] = response_text
+                result['conclusion'] = response_text
             
             return result
             

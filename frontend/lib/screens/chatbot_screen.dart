@@ -8,8 +8,14 @@ import '../services/token_service.dart';
 import '../models/interaction_model.dart';
 import '../services/interaction_service.dart';
 import '../utils/snackbar_helper.dart';
+import '../services/preferences_service.dart'; // ✅ NEW
+import 'chat_list_screen.dart';
 
 class ChatbotScreen extends StatefulWidget {
+  final int? chatId;  // ✅ NEW: Optional chat ID
+
+  const ChatbotScreen({Key? key, this.chatId}) : super(key: key);
+
   @override
   _ChatbotScreenState createState() => _ChatbotScreenState();
 }
@@ -19,17 +25,21 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final TextEditingController _controller = TextEditingController();
   final InteractionService _interactionService = InteractionService();
   bool _isLoading = true;
+  int? _currentChatId;  // ✅ NEW: Track current chat ID
 
   @override
   void initState() {
     super.initState();
+    _currentChatId = widget.chatId;  // ✅ NEW: Initialize with provided chat ID
     _loadHistory();
   }
 
   Future<void> _loadHistory() async {
     try {
-      // Fetches messages from the backend, which are already sorted from newest to oldest.
-      final List<Interaction> history = await _interactionService.fetchInteractions();
+      // Fetches messages from the backend for this specific chat
+      final List<Interaction> history = await _interactionService.fetchInteractions(
+        chatId: _currentChatId
+      );
 
       // Clear the existing messages to prevent duplicates on hot reload.
       _messages.clear();
@@ -43,7 +53,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           sender: 'ai',
           symptomInput: interaction.symptomInput,
           aiResponse: interaction.aiResponse,
-          // Add other fields if needed
+          aiDiagnosis: interaction.aiDiagnosis,
+          aiSpecialty: interaction.aiSpecialty,
+          aiMedication: interaction.aiMedication,
+          aiConclusion: interaction.aiConclusion,
+          hasConclusion: interaction.hasConclusion,
         ));
 
         // Add the user's message
@@ -84,7 +98,21 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     });
 
     try {
-      final newInteraction = await _interactionService.chatWithAI(userText);
+      // ✅ Get the saved LLM preference
+      final llmProvider = PreferencesService.getDefaultLLMProvider();
+      
+      final newInteraction = await _interactionService.chatWithAI(
+        userText,
+        chatId: _currentChatId,
+        llmProvider: llmProvider, // ✅ Use saved preference
+      );
+      
+      // ✅ NEW: Update current chat ID if this was a new chat
+      if (_currentChatId == null && newInteraction.chatId != null) {
+        setState(() {
+          _currentChatId = newInteraction.chatId;
+        });
+      }
 
       // ✅ Remove the typing indicator first
       setState(() {
@@ -103,66 +131,6 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         _messages.removeWhere((msg) => msg.symptomInput == 'typing_indicator');
         _messages.insert(0, Interaction(sender: 'ai', symptomInput: 'Error', aiResponse: 'An error occurred.'));
       });
-    }
-  }
-
-  // Method to show the confirmation dialog
-  void _showDeleteConfirmationDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text("Start New Chat?"),
-          content: Text("Are you sure you want to delete the current chat history? This action cannot be undone."),
-          actions: <Widget>[
-            TextButton(
-              child: Text("Cancel"),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
-              child: Text("Delete"),
-              onPressed: () {
-                Navigator.of(context).pop();
-                _deleteChatHistory();
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // Method to delete chat history and update the UI
-  Future<void> _deleteChatHistory() async {
-    try {
-      // Clear the local message list immediately for a fast UI response
-      setState(() {
-        _messages.clear();
-        _isLoading = true; // Show loading indicator while the API call is in progress
-      });
-
-      // Call the API to delete the history from the backend
-      await _interactionService.deleteChatHistory();
-
-      // After successful deletion, hide the loading indicator.
-      setState(() {
-        _isLoading = false;
-      });
-      // ✅ Replace the old snackbar call with your custom one
-      showCustomSnackBar(
-        context,
-        "Chat history deleted successfully!",
-      );
-    } catch (e) {
-      debugPrint("Error deleting chat history: $e");
-      setState(() {
-        _isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to delete chat history.")),
-      );
     }
   }
 
@@ -336,12 +304,17 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           ],
         ),
         actions: [
-          // New "delete chat" icon with a tooltip
+          // ✅ NEW: Navigate to chat list
           Tooltip(
-            message: "Start a new chat",
+            message: "View all chats",
             child: IconButton(
-              icon: Icon(Icons.delete_sweep_rounded, color: Colors.white),
-              onPressed: _showDeleteConfirmationDialog,
+              icon: Icon(Icons.chat_bubble_outline, color: Colors.white),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ChatListScreen()),
+                );
+              },
             ),
           ),
         ],

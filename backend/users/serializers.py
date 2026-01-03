@@ -105,6 +105,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
             message=f"Click the link to reset your password: {reset_link}",
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[email],
+            fail_silently=False,
         )
 
 

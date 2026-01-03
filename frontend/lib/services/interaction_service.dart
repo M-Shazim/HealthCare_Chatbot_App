@@ -7,14 +7,20 @@ import 'token_service.dart';
 class InteractionService {
   final TokenService _tokenService = TokenService();
 
-  Future<List<Interaction>> fetchInteractions() async {
+  Future<List<Interaction>> fetchInteractions({int? chatId}) async {
     final accessToken = await _tokenService.getValidAccessToken();
     if (accessToken == null) {
       throw Exception('Authentication token not available');
     }
 
+    // Build URL with optional chat_id parameter
+    String url = ApiConfig.interactionHistory;
+    if (chatId != null) {
+      url += '?chat_id=$chatId';
+    }
+
     final response = await http.get(
-      Uri.parse(ApiConfig.interactionHistory),
+      Uri.parse(url),
       headers: {'Authorization': 'Bearer $accessToken'},
     );
 
@@ -27,10 +33,18 @@ class InteractionService {
   }
 
   // 💡 NEW: Method to handle the chatbot conversation
-  Future<Interaction> chatWithAI(String message) async {
+  Future<Interaction> chatWithAI(String message, {int? chatId, String? llmProvider}) async {
     final accessToken = await _tokenService.getValidAccessToken();
     if (accessToken == null) {
       throw Exception('Authentication token not available');
+    }
+
+    final Map<String, dynamic> requestBody = {'message': message};
+    if (chatId != null) {
+      requestBody['chat_id'] = chatId;
+    }
+    if (llmProvider != null) {
+      requestBody['llm_provider'] = llmProvider;
     }
 
     final response = await http.post(
@@ -39,7 +53,7 @@ class InteractionService {
         'Authorization': 'Bearer $accessToken',
         'Content-Type': 'application/json; charset=UTF-8',
       },
-      body: jsonEncode(<String, String>{'message': message}),
+      body: jsonEncode(requestBody),
     );
 
     // ✅ Change from 200 OK to 201 Created

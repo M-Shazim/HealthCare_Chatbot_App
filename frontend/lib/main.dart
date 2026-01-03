@@ -31,6 +31,7 @@ import 'firebase_options.dart';
 
 import 'auth/forgot_password.dart';
 import 'auth/reset_password.dart';
+import 'services/preferences_service.dart'; // ✅ NEW: Import PreferencesService
 
 // import 'package:flutter_downloader/flutter_downloader.dart';
 
@@ -65,6 +66,9 @@ Future<void> main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(UserProfileAdapter());
   await dotenv.load(fileName: ".env");
+  
+  // ✅ Initialize PreferencesService
+  await PreferencesService.init();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,

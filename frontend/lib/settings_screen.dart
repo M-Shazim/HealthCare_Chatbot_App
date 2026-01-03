@@ -1,18 +1,48 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart'; // ✅ Import Riverpod
-import 'theme_provider.dart'; // Adjust path if needed
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'theme_provider.dart';
+import 'services/preferences_service.dart';
 
-class SettingsScreen extends ConsumerStatefulWidget { // ✅ Use ConsumerStatefulWidget
+class SettingsScreen extends ConsumerStatefulWidget {
   @override
   _SettingsScreenState createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> { // ✅ Use ConsumerState
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _notificationsEnabled = false;
+  String _selectedLLM = 'gemini';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final llmProvider = PreferencesService.getDefaultLLMProvider();
+    setState(() {
+      _selectedLLM = llmProvider;
+    });
+  }
+
+  Future<void> _saveLLMPreference(String provider) async {
+    await PreferencesService.setDefaultLLMProvider(provider);
+    setState(() {
+      _selectedLLM = provider;
+    });
+    
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Default AI model updated to ${provider == 'gemini' ? 'Gemini' : 'OpenBioLLM'}'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // ✅ Access the theme provider using the ref object
     final themeNotifier = ref.watch(themeProvider);
 
     return Scaffold(
@@ -44,6 +74,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> { // ✅ Use Co
             ),
           ),
           SizedBox(height: 10),
+          
+          // ✅ NEW: LLM Provider Selection
+          Card(
+            elevation: 3,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: ListTile(
+              leading: Icon(Icons.psychology, color: Theme.of(context).primaryColor),
+              title: Text("AI Model"),
+              subtitle: Text(_selectedLLM == 'gemini' ? 'Gemini (Fast & General)' : 'OpenBioLLM (Medical Specialist)'),
+              trailing: DropdownButton<String>(
+                value: _selectedLLM,
+                underline: SizedBox(),
+                items: [
+                  DropdownMenuItem(
+                    value: 'gemini',
+                    child: Row(
+                      children: [
+                        Icon(Icons.flash_on, size: 18),
+                        SizedBox(width: 8),
+                        Text('Gemini'),
+                      ],
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'custom',
+                    child: Row(
+                      children: [
+                        Icon(Icons.medical_services, size: 18),
+                        SizedBox(width: 8),
+                        Text('OpenBioLLM'),
+                      ],
+                    ),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    _saveLLMPreference(value);
+                  }
+                },
+              ),
+            ),
+          ),
+          SizedBox(height: 10),
+          
           Card(
             elevation: 3,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

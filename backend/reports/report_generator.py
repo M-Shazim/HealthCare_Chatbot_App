@@ -126,15 +126,21 @@ def generate_health_report(user_id, start_date, end_date, report_type):
             for i, interaction in enumerate(interactions, start=1):
                 elements.append(Paragraph(f"<b>{i}. Date:</b> {interaction.timestamp.strftime('%Y-%m-%d %H:%M')}", body_style))
                 elements.append(Paragraph(f"<b>Symptom Input:</b> {interaction.symptom_input}", body_style))
-                elements.append(Paragraph(f"<b>AI Response:</b> {interaction.ai_response}", body_style))
-
-                # ✅ Add AI Diagnosis and Conclusion if available
-                if hasattr(interaction, "ai_diagnosis") and interaction.ai_diagnosis:
-                    elements.append(Paragraph(f"<b>AI Diagnosis:</b> {interaction.ai_diagnosis}", body_style))
-
-                if hasattr(interaction, "ai_conclusion") and interaction.ai_conclusion:
-                    elements.append(Paragraph(f"<b>AI Conclusion:</b> {interaction.ai_conclusion}", body_style))
-
+                
+                # Show structured fields if available, otherwise show ai_response
+                if interaction.ai_diagnosis or interaction.ai_specialty or interaction.ai_medication:
+                    # Structured output available (from Gemini or OpenBioLLM with JSON)
+                    if interaction.ai_diagnosis:
+                        elements.append(Paragraph(f"<b>Diagnosis:</b> {interaction.ai_diagnosis}", body_style))
+                    if interaction.ai_specialty:
+                        elements.append(Paragraph(f"<b>Specialty:</b> {interaction.ai_specialty}", body_style))
+                    if interaction.ai_medication:
+                        elements.append(Paragraph(f"<b>Medication:</b> {interaction.ai_medication}", body_style))
+                    if interaction.ai_conclusion:
+                        elements.append(Paragraph(f"<b>Conclusion:</b> {interaction.ai_conclusion}", body_style))
+                else:
+                    # Fallback to ai_response if no structured data
+                    elements.append(Paragraph(f"<b>AI Response:</b> {interaction.ai_response}", body_style))
                 elements.append(Spacer(1, 0.15 * inch))
 
             elements.append(PageBreak())
@@ -177,14 +183,19 @@ def generate_health_report(user_id, start_date, end_date, report_type):
 
         if prescription_interactions.exists():
             for interaction in prescription_interactions:
-                elements.append(Paragraph(
-                    f"<b>{interaction.timestamp.strftime('%Y-%m-%d')}:</b> {interaction.ai_response}",
-                    body_style
-                ))
-                if hasattr(interaction, "ai_diagnosis") and interaction.ai_diagnosis:
-                    elements.append(Paragraph(f"<b>AI Diagnosis:</b> {interaction.ai_diagnosis}", body_style))
-                if hasattr(interaction, "ai_conclusion") and interaction.ai_conclusion:
-                    elements.append(Paragraph(f"<b>AI Conclusion:</b> {interaction.ai_conclusion}", body_style))
+                elements.append(Paragraph(f"<b>{interaction.timestamp.strftime('%Y-%m-%d')}:</b>", body_style))
+                
+                # Show medication field if available, otherwise search in ai_response
+                if interaction.ai_medication:
+                    elements.append(Paragraph(f"<b>Medication:</b> {interaction.ai_medication}", body_style))
+                    if interaction.ai_diagnosis:
+                        elements.append(Paragraph(f"<b>Diagnosis:</b> {interaction.ai_diagnosis}", body_style))
+                    if interaction.ai_specialty:
+                        elements.append(Paragraph(f"<b>Specialty:</b> {interaction.ai_specialty}", body_style))
+                else:
+                    # Fallback to ai_response if no structured medication data
+                    elements.append(Paragraph(f"<b>Details:</b> {interaction.ai_response}", body_style))
+                
                 elements.append(Spacer(1, 0.1 * inch))
         else:
             elements.append(Paragraph("No prescriptions found for this period.", body_style))

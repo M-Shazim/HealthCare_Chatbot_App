@@ -17,6 +17,8 @@ class ApiConfig {
 
   // ✅ New Endpoints for Chatbot Interactions
   static String get chat => "$baseUrl/api/interactions/chat/";
+  static String get chatList => "$baseUrl/api/interactions/chats/";
+  static String chatDetail(int id) => "$baseUrl/api/interactions/chats/$id/";
   static String get interactionHistory => "$baseUrl/api/interactions/history/";
   static String interactionDetail(int id) => "$baseUrl/api/interactions/history/$id/";
 
