@@ -5,7 +5,7 @@ import 'package:frontend/models/user_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/user_profile_provider.dart';
 import '../providers/search_history_provider.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../services/token_service.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config/config.dart';
@@ -19,6 +19,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final TokenService _tokenService = TokenService();
   String getGreetingName(UserProfile profile) {
     if (profile.username.isNotEmpty) {
       return profile.username;
@@ -37,8 +38,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (routeName == '/login') {
       // 🔹 Perform logout
       try {
-        final storage = FlutterSecureStorage();
-        final refreshToken = await storage.read(key: 'refresh');
+        final refreshToken = await _tokenService.getRefreshToken();
 
         if (refreshToken != null) {
           final response = await http.post(
@@ -56,8 +56,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
 
         // 🔹 Remove stored tokens (access + refresh)
-        await storage.delete(key: 'access');
-        await storage.delete(key: 'refresh');
+        // 🔹 Remove stored tokens using TokenService
+        await _tokenService.clearTokens();
 
         // 🔹 Navigate to login page and clear navigation history
         Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
