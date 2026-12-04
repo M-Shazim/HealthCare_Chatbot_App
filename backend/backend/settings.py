@@ -14,6 +14,7 @@ EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
 EMAIL_HOST_USER = config("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
 GEMINI_API_KEY = config("GEMINI_API_KEY")
+SCRAPINGDOG_API_KEY = config("SCRAPINGDOG_API_KEY", default="")
 
 # LLM Configuration
 LLM_PROVIDER = config("LLM_PROVIDER", default="gemini")  # 'gemini' or 'custom'

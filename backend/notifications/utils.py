@@ -7,16 +7,16 @@ from firebase_admin import credentials, messaging
 current_dir = os.path.dirname(os.path.abspath(__file__))
 service_account_path = os.path.join(current_dir, 'serviceAccountKey.json')
 
-# Initialize Firebase Admin SDK
-cred = credentials.Certificate(service_account_path)
-firebase_admin.initialize_app(cred)
+# Push notifications are optional: skip Firebase if the key file isn't present
+if os.path.exists(service_account_path):
+    firebase_admin.initialize_app(credentials.Certificate(service_account_path))
 
 def send_push_notification(tokens, title, body):
     """
     Sends a push notification to one or more FCM tokens.
     `tokens` can be a single string or a list of strings.
     """
-    if not tokens:
+    if not tokens or not firebase_admin._apps:
         return
 
     # Check if a single token was passed and convert to a list

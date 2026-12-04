@@ -5,10 +5,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from .serializers import DoctorSerializer
 import requests
-import os
-
-# 1. Add your Scrapingdog API Key here
-SCRAPINGDOG_API_KEY = "REMOVED_SCRAPINGDOG_KEY"
+from django.conf import settings
 
 class DoctorSearchView(APIView):
     # ✅ Add this line to ensure the user is authenticated
@@ -39,7 +36,7 @@ class DoctorSearchView(APIView):
         scrapingdog_url = "https://api.scrapingdog.com/google_maps"
         
         params = {
-            'api_key': SCRAPINGDOG_API_KEY,
+            'api_key': settings.SCRAPINGDOG_API_KEY,
             'query': search_query,
         }
         

@@ -1,0 +1,27 @@
+# Secrets
+.env
+!.env.example
+serviceAccountKey.json
+frontend/android/app/google-services.json
+frontend/ios/Runner/GoogleService-Info.plist
+frontend/lib/firebase_options.dart
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local data (contains user / health data — never commit)
+db.sqlite3
+backend/media/
+backend/vector_db/
+backend/database_export.json
+database_submission/
+database_submission.zip
+celerybeat-schedule
+
+# Tooling
+.remember/
+.idea/
+.vscode/
